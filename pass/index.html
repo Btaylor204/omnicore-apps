@@ -114,6 +114,7 @@
   <!-- ============ UNLOCK ============ -->
   <section id="view-unlock" class="panel hidden">
     <h2>Unlock your vault</h2>
+    <button class="btn block hidden" id="btn-bio-unlock">👆 Unlock with fingerprint</button>
     <label for="unlock-pw">Master password</label>
     <input type="password" id="unlock-pw" autocomplete="current-password" placeholder="Master password">
     <button class="btn block" id="btn-unlock">Unlock</button>
@@ -144,6 +145,13 @@
       <h2>Dashboard</h2>
       <div class="counts" id="counts"></div>
       <p class="hint">The export is your backup: it contains <b>only encrypted data</b> (ciphertext) — never your plain passwords. Keep the backup file somewhere safe; you will need the same master password to use it.</p>
+    </section>
+
+    <section class="panel hidden" id="bio-panel">
+      <h2>👆 Fingerprint unlock</h2>
+      <p class="hint" id="bio-status"></p>
+      <button class="btn small secondary" id="btn-bio-toggle"></button>
+      <p class="hint">Fingerprint unlock works on this device only and never replaces your master password — the password always works. The extra-secure vault always asks for its own password.</p>
     </section>
 
     <div class="tabs">
@@ -294,6 +302,144 @@ async function decryptPayload(password, blob){
 function loadBlob(which){ try{ const raw = localStorage.getItem(which==="main"?LS_MAIN:LS_EXTRA); return raw?JSON.parse(raw):null; }catch(e){ return null; } }
 function saveBlob(which, blob){ localStorage.setItem(which==="main"?LS_MAIN:LS_EXTRA, JSON.stringify(blob)); }
 
+/* ---------- fingerprint unlock (main vault only, this device only) ----------
+   The master password is wrapped (AES-GCM) under a key derived from a secret
+   that is only released after a successful platform-authenticator check
+   (fingerprint/face). With the WebAuthn PRF extension the secret is produced
+   by the authenticator itself and never stored. Without PRF, a random secret
+   is stored on this device and the app only uses it after a successful
+   fingerprint assertion. The record is device-local: it is NOT part of the
+   encrypted export, and the master password still works at all times. */
+const LS_BIO = "mtp.bio.v1";
+function loadBio(){ try{ const raw = localStorage.getItem(LS_BIO); return raw?JSON.parse(raw):null; }catch(e){ return null; } }
+function saveBio(rec){ localStorage.setItem(LS_BIO, JSON.stringify(rec)); }
+function clearBio(){ localStorage.removeItem(LS_BIO); }
+async function bioAvailable(){
+  try{
+    return !!(window.PublicKeyCredential &&
+      PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable &&
+      await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+  }catch(e){ return false; }
+}
+async function hkdfKey(secretBytes, saltBytes, infoStr){
+  const base = await crypto.subtle.importKey("raw", secretBytes, "HKDF", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name:"HKDF", hash:"SHA-256", salt: saltBytes, info: enc.encode(infoStr) },
+    base, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"]);
+}
+async function bioWrapPassword(secretBytes, salt, iv, pw){
+  const wrapKey = await hkdfKey(secretBytes, salt, "mtp-bio-wrap-v1");
+  const ct = await crypto.subtle.encrypt({ name:"AES-GCM", iv }, wrapKey, enc.encode(pw));
+  return b64encode(ct);
+}
+async function bioEnable(){
+  if(!S.masterPw){ toast("Unlock with your master password first."); return; }
+  if(!(await bioAvailable())){ toast("This device doesn't offer fingerprint unlock in the browser."); return; }
+  try{
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const userId = crypto.getRandomValues(new Uint8Array(16));
+    const prfSalt = crypto.getRandomValues(new Uint8Array(32));
+    const usePrf = !window.__MTP_NO_PRF__;
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge,
+      rp: { name: "Mighty Thorn Pass", id: location.hostname || undefined },
+      user: { id: userId, name: "vault", displayName: "Mighty Thorn Pass vault" },
+      pubKeyCredParams: [{ type:"public-key", alg:-7 }, { type:"public-key", alg:-257 }],
+      authenticatorSelection: { authenticatorAttachment:"platform", userVerification:"required", residentKey:"preferred" },
+      attestation: "none",
+      timeout: 60000,
+      extensions: usePrf ? { prf: { eval: { first: prfSalt } } } : {}
+    }});
+    const ext = cred.getClientExtensionResults ? cred.getClientExtensionResults() : {};
+    let prfOut = ext && ext.prf && ext.prf.results && ext.prf.results.first;
+    if(!prfOut && ext && ext.prf && ext.prf.enabled){
+      /* Some authenticators only hand over the PRF secret at sign-in time:
+         do one immediate assertion to fetch it. */
+      try{
+        const assertion = await navigator.credentials.get({ publicKey: {
+          challenge: crypto.getRandomValues(new Uint8Array(32)),
+          rpId: location.hostname || undefined,
+          allowCredentials: [{ type:"public-key", id: cred.rawId, transports:["internal"] }],
+          userVerification: "required",
+          timeout: 60000,
+          extensions: { prf: { eval: { first: prfSalt } } }
+        }});
+        const ext2 = assertion.getClientExtensionResults ? assertion.getClientExtensionResults() : {};
+        prfOut = ext2 && ext2.prf && ext2.prf.results && ext2.prf.results.first;
+      }catch(e2){ prfOut = null; }
+    }
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    let mode, secretBytes, storedSecret = null;
+    if(prfOut){ mode = "prf"; secretBytes = new Uint8Array(prfOut); }
+    else { mode = "gated"; secretBytes = crypto.getRandomValues(new Uint8Array(32)); storedSecret = b64encode(secretBytes); }
+    const wrapped = await bioWrapPassword(secretBytes, salt, iv, S.masterPw);
+    saveBio({ v:1, mode, credId: b64encode(new Uint8Array(cred.rawId)), userId: b64encode(userId),
+              prfSalt: mode==="prf" ? b64encode(prfSalt) : null,
+              salt: b64encode(salt), iv: b64encode(iv), wrapped,
+              secret: storedSecret, createdAt: new Date().toISOString() });
+    toast("Fingerprint unlock is ON for this device. Your master password still works too.");
+  }catch(e){
+    toast("Fingerprint setup didn't finish. Nothing changed — your password still works.");
+  }
+  renderBioPanel();
+}
+async function bioUnlock(){
+  const rec = loadBio(); if(!rec) return;
+  const blob = loadBlob("main"); if(!blob) return;
+  try{
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const assertion = await navigator.credentials.get({ publicKey: {
+      challenge,
+      rpId: location.hostname || undefined,
+      allowCredentials: [{ type:"public-key", id: b64decode(rec.credId), transports:["internal"] }],
+      userVerification: "required",
+      timeout: 60000,
+      extensions: rec.mode==="prf" ? { prf: { eval: { first: b64decode(rec.prfSalt) } } } : {}
+    }});
+    const ext = assertion.getClientExtensionResults ? assertion.getClientExtensionResults() : {};
+    let secretBytes;
+    if(rec.mode==="prf"){
+      const prfOut = ext && ext.prf && ext.prf.results && ext.prf.results.first;
+      if(!prfOut) throw new Error("prf-missing");
+      secretBytes = new Uint8Array(prfOut);
+    } else {
+      secretBytes = b64decode(rec.secret);
+    }
+    const wrapKey = await hkdfKey(secretBytes, b64decode(rec.salt), "mtp-bio-wrap-v1");
+    const pwBytes = await crypto.subtle.decrypt({ name:"AES-GCM", iv: b64decode(rec.iv) }, wrapKey, b64decode(rec.wrapped));
+    const pw = dec.decode(pwBytes);
+    const payload = await decryptPayload(pw, blob);
+    S.masterPw = pw; S.mainItems = payload.items || [];
+    $("unlock-pw").value = ""; $("unlock-error").textContent = "";
+    enterApp();
+  }catch(e){
+    $("unlock-error").textContent = "Fingerprint didn't open the vault. Use your master password.";
+  }
+}
+/* In gated mode, keep the wrapped copy in step with the current master
+   password after a normal password unlock (e.g. after an import). */
+async function bioRefreshGated(){
+  const rec = loadBio();
+  if(!rec || rec.mode !== "gated" || !S.masterPw) return;
+  try{
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    rec.iv = b64encode(iv);
+    rec.wrapped = await bioWrapPassword(b64decode(rec.secret), b64decode(rec.salt), iv, S.masterPw);
+    saveBio(rec);
+  }catch(e){ /* leave the old record; password unlock still works */ }
+}
+async function renderBioPanel(){
+  const panel = $("bio-panel"); if(!panel) return;
+  if(!(await bioAvailable())){ panel.classList.add("hidden"); return; }
+  panel.classList.remove("hidden");
+  const on = !!loadBio();
+  $("bio-status").textContent = on
+    ? "Fingerprint unlock is ON for this device. You can open the main vault with your fingerprint; your master password still works too."
+    : "Fingerprint unlock is OFF. Turn it on to open the main vault with your fingerprint on this device.";
+  $("btn-bio-toggle").textContent = on ? "Turn off fingerprint unlock" : "Turn on fingerprint unlock";
+}
+
 /* ---------- app state (memory only; cleared on lock) ---------- */
 const S = {
   masterPw: null,            // kept in memory only while unlocked, never stored
@@ -443,6 +589,7 @@ function showAuthView(){
   const exists = !!loadBlob("main");
   $("view-setup").classList.toggle("hidden", exists);
   $("view-unlock").classList.toggle("hidden", !exists);
+  $("btn-bio-unlock").classList.toggle("hidden", !(exists && loadBio()));
   if(exists) setTimeout(()=> $("unlock-pw").focus(), 50);
 }
 async function persistMain(){
@@ -905,18 +1052,25 @@ $("btn-unlock").addEventListener("click", async ()=>{
     const payload = await decryptPayload(pw, blob);
     S.masterPw = pw; S.mainItems = payload.items || [];
     $("unlock-pw").value = ""; $("unlock-error").textContent = "";
+    bioRefreshGated();
     enterApp();
   }catch(e){
     $("unlock-error").textContent = "That password didn't open the vault. Try again.";
   }
 });
 $("unlock-pw").addEventListener("keydown", (e)=>{ if(e.key === "Enter") $("btn-unlock").click(); });
+$("btn-bio-unlock").addEventListener("click", bioUnlock);
+$("btn-bio-toggle").addEventListener("click", async ()=>{
+  if(loadBio()){ clearBio(); toast("Fingerprint unlock is OFF. Your master password still works."); renderBioPanel(); }
+  else await bioEnable();
+});
 function enterApp(){
   $("view-setup").classList.add("hidden");
   $("view-unlock").classList.add("hidden");
   $("view-app").classList.remove("hidden");
   $("tab-main").click();
   renderAll(); startTotpTicker(); resetMainTimer();
+  renderBioPanel();
 }
 $("btn-lock").addEventListener("click", ()=>{ lockAll(); toast("Vault locked."); });
 
