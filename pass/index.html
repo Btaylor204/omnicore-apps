@@ -128,8 +128,11 @@
       <span class="tag" id="lock-state">🔓 Vault open</span>
       <span class="spacer"></span>
       <button class="btn small secondary" id="btn-export">⬇ Export backup</button>
-      <button class="btn small secondary" id="btn-import">⬆ Import</button>
+      <button class="btn small secondary" id="btn-export-csv">⬇ Export CSV</button>
+      <button class="btn small secondary" id="btn-import">⬆ Import backup</button>
       <input type="file" id="import-file" accept="application/json" class="hidden">
+      <button class="btn small secondary" id="btn-import-csv">⬆ Import Google CSV</button>
+      <input type="file" id="import-csv-file" accept=".csv,text/csv" class="hidden">
       <button class="btn small danger" id="btn-lock">🔒 Lock now</button>
     </div>
 
@@ -145,6 +148,14 @@
       <h2>Dashboard</h2>
       <div class="counts" id="counts"></div>
       <p class="hint">The export is your backup: it contains <b>only encrypted data</b> (ciphertext) — never your plain passwords. Keep the backup file somewhere safe; you will need the same master password to use it.</p>
+      <p class="hint"><b>Import Google CSV</b> brings logins from a Google Passwords export (name, url, username, password, note) into this unlocked vault. It <b>adds</b> logins — it does not replace your vault. The CSV is plain text: import it only on your own device, then delete the CSV file.</p>
+      <p class="hint"><b>Export CSV</b> writes your logins to a plain-text file other password managers can import. ⚠️ That file is <b>NOT encrypted</b> — anyone who gets it can read every password in it. The encrypted backup above is the safe way to back up.</p>
+    </section>
+
+    <section class="panel">
+      <h2>🛡️ Password safety</h2>
+      <p class="hint" id="breach-status">Check whether any of your main-vault passwords have appeared in known data breaches. The check is private: only the first 5 characters of each password's fingerprint (hash) are sent — never the password itself.</p>
+      <button class="btn small secondary" id="btn-breach-check">Check for breaches</button>
     </section>
 
     <section class="panel hidden" id="bio-panel">
@@ -205,6 +216,12 @@
     <section class="panel">
       <h2>About auto-fill</h2>
       <p class="hint" style="font-size:14.5px;">This web version uses <b>tap-to-copy quick fill</b>: tap <b>Open &amp; Fill</b> on a login and it opens the site, copies your username, then your password — and wipes the clipboard after 30 seconds. No web page can type passwords into other apps or browsers; that is a rule of phones and browsers, which is why the big password apps do it through a phone app. <b>Full automatic save &amp; fill inside other apps and your browser comes with the Mighty Thorn Pass phone app</b>, which is the next step.</p>
+    </section>
+
+    <section class="panel" style="border-color:#6e2430;">
+      <h2>⚠️ Danger zone</h2>
+      <p class="hint"><b>Delete all data on this device</b> permanently wipes everything Mighty Thorn Pass stores in this browser: both vaults and the fingerprint unlock record. It <b>cannot be undone</b>. It does <b>not</b> touch backup files you already exported — those stay wherever you saved them, and you can import one later to restore your vault.</p>
+      <button class="btn small danger" id="btn-delete-all">Delete all data on this device</button>
     </section>
   </div>
 
@@ -453,7 +470,8 @@ const S = {
   pendingPhoto: {},          // {front: dataURL, back: dataURL, photo: dataURL} while editing
   fillItem: null,
   qrStream: null, qrTimer: null, qrTarget: null,
-  totpTimer: null
+  totpTimer: null,
+  breach: {}                 // {itemId: timesSeen} from the last breach check; memory only
 };
 
 /* ---------- toast ---------- */
@@ -580,7 +598,7 @@ function resetExtraTimer(){
 /* ---------- lock / unlock ---------- */
 function lockExtra(){ S.extraItems = null; S.extraPw = null; clearTimeout(S.extraTimer); }
 function lockAll(){
-  S.mainItems = null; S.masterPw = null; lockExtra();
+  S.mainItems = null; S.masterPw = null; S.breach = {}; lockExtra();
   clearTimeout(S.mainTimer); stopTotpTicker(); stopQr();
   $("view-app").classList.add("hidden");
   showAuthView();
@@ -640,6 +658,8 @@ function itemCard(it, vault){
   if(it.type === "login"){
     body += fieldRow("Username", f.username, { copy:true });
     body += fieldRow("Password", f.password, { secret:true, copy:true });
+    if(vault === "main" && S.breach && S.breach[it.id])
+      body += `<div class="warn" style="margin-top:9px;">⚠️ This password was found in known data breaches (${S.breach[it.id].toLocaleString()} times). Change it on that site as soon as you can.</div>`;
     if(f.url) body += `<div class="row"><span class="k">Website</span><span class="v">${esc(f.url)}</span></div>`;
     if(f.totpSecret) body += `<div class="totp-slot" data-totp="${esc(f.totpSecret)}" data-name="${esc(it.name)}"></div>`;
   } else if(it.type === "card"){
@@ -670,6 +690,7 @@ function itemCard(it, vault){
     <div class="head">
       <div class="title">${esc(it.name)}</div>
       <span class="tag">${TYPE_LABEL[it.type]||it.type}</span>
+      ${vault==="main" && S.breach && S.breach[it.id] ? `<span class="tag" style="background:#3a1220; color:#ff9d97; border-color:#6e2430;">⚠️ In a data breach</span>` : ""}
       ${vault==="extra" ? `<span class="tag extra">🔐 Extra</span>` : ""}
       <button class="fav" data-act="fav" title="Favorite">${it.favorite ? "★" : "☆"}</button>
     </div>
@@ -1154,6 +1175,182 @@ $("import-file").addEventListener("change", async ()=>{
     toast("That file doesn't look like a Mighty Thorn Pass backup.");
   }
 });
+
+/* ---------- Google Passwords CSV import (merge into unlocked main vault) ---------- */
+function parseCsvRows(text){
+  const rows = []; let row = [], field = "", inQuotes = false;
+  const src = String(text || "").replace(/^\uFEFF/, "");
+  for(let i = 0; i < src.length; i++){
+    const ch = src[i];
+    if(inQuotes){
+      if(ch === '"'){
+        if(src[i + 1] === '"'){ field += '"'; i++; } else { inQuotes = false; }
+      } else { field += ch; }
+    } else if(ch === '"'){ inQuotes = true; }
+    else if(ch === ","){ row.push(field); field = ""; }
+    else if(ch === "\n" || ch === "\r"){
+      if(ch === "\r" && src[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      if(row.length > 1 || row[0] !== "") rows.push(row);
+      row = [];
+    } else { field += ch; }
+  }
+  row.push(field);
+  if(row.length > 1 || row[0] !== "") rows.push(row);
+  return rows;
+}
+function csvLogins(text){
+  const rows = parseCsvRows(text);
+  if(rows.length < 2) return [];
+  const head = rows[0].map(h => String(h || "").trim().toLowerCase());
+  const pick = (...names) => { for(const n of names){ const i = head.indexOf(n); if(i >= 0) return i; } return -1; };
+  const iName = pick("name", "title", "site", "website name");
+  const iUrl = pick("url", "website", "site url", "web site");
+  const iUser = pick("username", "user", "login", "account");
+  const iPass = pick("password", "pass");
+  const iNote = pick("note", "notes");
+  if(iPass < 0 && iUser < 0) return [];
+  const out = [];
+  for(let r = 1; r < rows.length; r++){
+    const c = rows[r];
+    const get = (i) => i >= 0 && i < c.length ? String(c[i] || "") : "";
+    const username = get(iUser), password = get(iPass), url = get(iUrl).trim();
+    const name = get(iName).trim() || url || "Imported login";
+    if(!username && !password) continue;
+    out.push({ name, url, username, password, note: get(iNote) });
+  }
+  return out;
+}
+$("btn-import-csv").addEventListener("click", ()=> $("import-csv-file").click());
+$("import-csv-file").addEventListener("change", async ()=>{
+  const file = $("import-csv-file").files && $("import-csv-file").files[0];
+  $("import-csv-file").value = "";
+  if(!file) return;
+  if(!S.mainItems || !S.masterPw){ toast("Unlock your vault first, then import the CSV."); return; }
+  try{
+    const logins = csvLogins(await file.text());
+    if(!logins.length){ toast("No logins found in that CSV. A Google Passwords export has name, url, username, password, note columns."); return; }
+    const seen = new Set((S.mainItems || []).filter(it => it.type === "login").map(it => {
+      const f = it.fields || {}; return [it.name, f.url, f.username].map(v => String(v || "").trim().toLowerCase()).join("|");
+    }));
+    const fresh = logins.filter(l => {
+      const k = [l.name, l.url, l.username].map(v => String(v || "").trim().toLowerCase()).join("|");
+      if(seen.has(k)) return false;
+      seen.add(k); return true;
+    });
+    const dupes = logins.length - fresh.length;
+    if(!fresh.length){ toast("Those logins are already in your vault — nothing new to import."); return; }
+    const names = fresh.slice(0, 8).map(l => l.name).join(", ") + (fresh.length > 8 ? ", …" : "");
+    const msg = "Import " + fresh.length + " login(s) from this CSV into your main vault?\n\n" + names +
+      (dupes ? "\n\n" + dupes + " duplicate(s) will be skipped." : "") +
+      "\n\nThis ADDS to your vault (it does not replace it). The CSV is plain text — delete the CSV file after importing.";
+    if(!confirm(msg)) return;
+    const now = Date.now();
+    fresh.forEach(l => S.mainItems.push({
+      id: uid(), type: "login", name: l.name, category: "Imported", notes: l.note || "",
+      favorite: false, fields: { username: l.username, password: l.password, url: l.url, totpSecret: "" },
+      photos: {}, created: now, updated: now
+    }));
+    await persistMain();
+    renderAll();
+    toast("Imported " + fresh.length + " login(s) — encrypted on this device. Delete the CSV file now.", 6000);
+  }catch(e){
+    toast("Could not read that CSV file.");
+  }
+});
+
+/* ---------- plain CSV export (Google Password Manager format; NOT encrypted) ---------- */
+function csvEscape(v){
+  const s = String(v == null ? "" : v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+$("btn-export-csv").addEventListener("click", ()=>{
+  if(!S.mainItems){ toast("Unlock your vault first."); return; }
+  const rows = [["name","url","username","password","note"]];
+  const collect = (items) => (items || []).filter(it => it.type === "login").forEach(it => {
+    const f = it.fields || {};
+    rows.push([it.name, f.url || "", f.username || "", f.password || "", it.notes || ""]);
+  });
+  collect(S.mainItems);
+  const extraIncluded = !!S.extraItems;
+  if(extraIncluded) collect(S.extraItems);
+  const count = rows.length - 1;
+  if(!count){ toast("No logins to export yet."); return; }
+  const scope = extraIncluded ? "main vault + extra-secure vault" : "main vault";
+  const msg = "⚠️ WARNING — this CSV file is NOT encrypted.\n\n" +
+    "It will contain " + count + " login(s) from your " + scope + " in plain text. " +
+    "Anyone who gets this file can read every password in it.\n\n" +
+    "Only do this to move your passwords into another password manager, import it right away, then delete the file.\n\n" +
+    "The encrypted backup (Export backup) is the safe way to back up.\n\nExport the plain CSV anyway?";
+  if(!confirm(msg)) return;
+  const csv = rows.map(r => r.map(csvEscape).join(",")).join("\r\n") + "\r\n";
+  const blob = new Blob([csv], { type:"text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "mighty-thorn-pass-passwords.csv";
+  a.click();
+  setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+  toast("Plain CSV downloaded — import it into your other manager, then delete the file.", 6000);
+});
+
+/* ---------- delete all data on this device ---------- */
+$("btn-delete-all").addEventListener("click", ()=>{
+  if(!confirm("Delete ALL Mighty Thorn Pass data stored in this browser?\n\nThis permanently wipes both vaults and the fingerprint unlock record on this device. It cannot be undone.\n\nBackup files you already exported are NOT touched — you can import one later to restore your vault.")) return;
+  const typed = prompt("Last step: type DELETE (all caps) to permanently wipe this device's Pass data.");
+  if(typed !== "DELETE"){ toast("Cancelled — nothing was deleted."); return; }
+  Object.keys(localStorage).filter(k => k.indexOf("mtp.") === 0).forEach(k => localStorage.removeItem(k));
+  S.mainItems = null; S.masterPw = null; S.extraItems = null; S.extraPw = null; S.breach = {}; S.fillItem = null;
+  clearTimeout(S.mainTimer); clearTimeout(S.extraTimer); stopTotpTicker(); stopQr();
+  ["setup-pw","setup-pw2","unlock-pw","extra-new","extra-new2","extra-pw"].forEach(id => { const el = $(id); if(el) el.value = ""; });
+  $("view-app").classList.add("hidden");
+  showAuthView();
+  toast("All Pass data on this device was deleted. You can create a fresh vault, or import a backup.", 6000);
+});
+
+/* ---------- breach check (Have I Been Pwned k-anonymity range API) ----------
+   Each password is SHA-1 hashed locally; only the first 5 hex characters of
+   the hash are sent. The password and the full hash never leave the device. */
+const HIBP_BASE = window.__MTP_HIBP_BASE__ || "https://api.pwnedpasswords.com/range/";
+async function sha1Hex(text){
+  const digest = await crypto.subtle.digest("SHA-1", enc.encode(text));
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+async function checkBreaches(){
+  if(!S.mainItems){ toast("Unlock your vault first."); return; }
+  const statusEl = $("breach-status");
+  const logins = S.mainItems.filter(it => it.type === "login" && it.fields && it.fields.password);
+  if(!logins.length){ statusEl.textContent = "No login passwords to check yet."; return; }
+  statusEl.textContent = "Checking " + logins.length + " password(s) privately…";
+  try{
+    const byPrefix = new Map();
+    for(const it of logins){
+      const hash = await sha1Hex(it.fields.password);
+      const prefix = hash.slice(0, 5), suffix = hash.slice(5);
+      if(!byPrefix.has(prefix)) byPrefix.set(prefix, []);
+      byPrefix.get(prefix).push({ id: it.id, suffix });
+    }
+    const found = {};
+    for(const [prefix, entries] of byPrefix){
+      const res = await fetch(HIBP_BASE + prefix, { headers: { "Add-Padding": "true" } });
+      if(!res.ok) throw new Error("hibp-" + res.status);
+      const counts = {};
+      (await res.text()).split("\n").forEach(line => {
+        const parts = line.trim().split(":");
+        if(parts.length === 2) counts[parts[0].toUpperCase()] = parseInt(parts[1], 10) || 0;
+      });
+      entries.forEach(({ id, suffix }) => { if(counts[suffix]) found[id] = counts[suffix]; });
+    }
+    S.breach = found;
+    const n = Object.keys(found).length;
+    statusEl.textContent = n
+      ? "⚠️ " + n + " of your passwords were found in data breaches — they're flagged below. Change those passwords on their sites as soon as you can."
+      : "✅ None of your passwords were found in known data breaches.";
+    renderList();
+  }catch(e){
+    statusEl.textContent = "Couldn't reach the breach database — check your connection and try again. Your passwords were not sent anywhere; only 5-character hash prefixes ever leave this device.";
+  }
+}
+$("btn-breach-check").addEventListener("click", checkBreaches);
 
 /* ---------- init ---------- */
 showAuthView();
