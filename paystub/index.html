@@ -126,6 +126,12 @@ aside{position:sticky;top:14px}
 .stub-check{margin-top:20px;border-top:2px dashed #b9b2d4;padding-top:16px}
 .stub-check .amt{font-family:"IBM Plex Mono",monospace;font-weight:600}
 .sig{border-bottom:1px solid #8f89ab;min-height:30px}
+.stub-logo{width:54px;height:54px;object-fit:contain;border-radius:10px;background:#fff;padding:3px;flex:0 0 auto}
+.sig-name{font-family:"Segoe Script","Brush Script MT",cursive;font-size:19px;min-height:28px;color:#1c1a26}
+input.invalid,select.invalid,textarea.invalid{border-color:var(--bad);outline:2px solid color-mix(in srgb,var(--bad) 35%,transparent)}
+.logo-preview{max-width:120px;max-height:64px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px}
+.profile-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end;margin-bottom:10px}
+@media(max-width:640px){.profile-row{grid-template-columns:minmax(0,1fr) auto}.profile-row .btn{padding:8px 10px}}
 /* templates */
 .stub.tpl-classic{font-family:Georgia,"Times New Roman",serif;border:1px solid #d8d4e8}
 .stub.tpl-classic .stub-co,.stub.tpl-classic .stub-title .t,.stub.tpl-classic .stub-sec{font-family:Georgia,serif}
@@ -239,6 +245,11 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.6;max-width:900px}
               <button type="button" class="swatch" data-accent="#1d4ed8" style="background:#1d4ed8" aria-label="Blue" aria-pressed="false"></button>
               <button type="button" class="swatch" data-accent="#292524" style="background:#292524" aria-label="Charcoal" aria-pressed="false"></button>
             </div></div>
+          <div class="full"><label for="logoFile">Company logo (optional, stays on this device)</label>
+            <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+            <div class="actions" style="margin-top:8px;align-items:center"><img id="logoPreview" class="logo-preview" alt="Company logo preview" hidden>
+            <button type="button" class="btn small danger" id="removeLogo" hidden>Remove logo</button></div>
+            <p class="note">PNG, JPG, WebP or SVG. It is shrunk before saving so drafts stay small.</p></div>
         </div>
       </section>
 
@@ -255,7 +266,8 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.6;max-width:900px}
           <div><label for="employeeAddress">Employee address</label><input id="employeeAddress" data-field="employeeAddress" placeholder="Street address"></div>
           <div><label for="employeeCity">Employee city, state ZIP</label><input id="employeeCity" data-field="employeeCity"></div>
           <div><label for="employeeId">Employee ID (optional)</label><input id="employeeId" data-field="employeeId"></div>
-          <div><label for="jobTitle">Job title / department</label><input id="jobTitle" data-field="jobTitle"></div>
+          <div><label for="jobTitle">Job title</label><input id="jobTitle" data-field="jobTitle"></div>
+          <div><label for="department">Department</label><input id="department" data-field="department"></div>
           <div><label for="ssnLast4">SSN last 4 (optional)</label><input id="ssnLast4" data-field="ssnLast4" maxlength="4" inputmode="numeric" placeholder="1234"></div>
           <div><label for="filingStatus">Filing status (Form W-4)</label>
             <select id="filingStatus" data-field="filingStatus">
@@ -265,6 +277,17 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.6;max-width:900px}
               <option value="mfs">Married filing separately</option>
             </select></div>
         </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">★</span>Saved profiles</h2>
+        <p class="hint">Save the employer and employee details above once, then load them next payday. Profiles stay in this browser. Saving and loading profiles is a Pro feature.</p>
+        <div class="profile-row"><div><label for="employerProfileSel">Employer profile</label><select id="employerProfileSel"><option value="">— none saved —</option></select></div>
+          <button type="button" class="btn small" id="saveEmployerProfile">Save employer</button>
+          <button type="button" class="btn small danger" id="deleteEmployerProfile">Delete</button></div>
+        <div class="profile-row"><div><label for="employeeProfileSel">Employee profile</label><select id="employeeProfileSel"><option value="">— none saved —</option></select></div>
+          <button type="button" class="btn small" id="saveEmployeeProfile">Save employee</button>
+          <button type="button" class="btn small danger" id="deleteEmployeeProfile">Delete</button></div>
       </section>
 
       <section class="card">
@@ -303,6 +326,10 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.6;max-width:900px}
           <div><label for="tips">Tips</label><div class="money"><input type="number" id="tips" data-field="tips" min="0" step="0.01" inputmode="decimal"></div></div>
           <div><label for="otherEarnLabel">Other earnings — name</label><input id="otherEarnLabel" data-field="otherEarnLabel" placeholder="PTO payout, allowance…"></div>
           <div><label for="otherEarn">Other earnings — amount</label><div class="money"><input type="number" id="otherEarn" data-field="otherEarn" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="ptoBalance">PTO balance (hours, optional)</label><input type="number" id="ptoBalance" data-field="ptoBalance" min="0" step="0.25" inputmode="decimal"></div>
+          <div><label for="ptoUsed">PTO used this period (hours)</label><input type="number" id="ptoUsed" data-field="ptoUsed" min="0" step="0.25" inputmode="decimal"></div>
+          <div><label for="vacationBalance">Vacation balance (hours, optional)</label><input type="number" id="vacationBalance" data-field="vacationBalance" min="0" step="0.25" inputmode="decimal"></div>
+          <div><label for="sickBalance">Sick balance (hours, optional)</label><input type="number" id="sickBalance" data-field="sickBalance" min="0" step="0.25" inputmode="decimal"></div>
         </div>
       </section>
 
@@ -323,6 +350,12 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.6;max-width:900px}
           <div><label for="localName">Local tax name (city/county)</label><input id="localName" data-field="localName" placeholder="e.g. City tax"></div>
           <div><label for="localRate">Local tax rate</label><div class="pct"><input type="number" id="localRate" data-field="localRate" min="0" step="0.01" inputmode="decimal"></div></div>
           <div><label for="localFlat">…or flat local tax per check</label><div class="money"><input type="number" id="localFlat" data-field="localFlat" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="futaRate">Employer FUTA rate (estimate)</label><div class="pct"><input type="number" id="futaRate" data-field="futaRate" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="futaWageBase">FUTA wage base</label><div class="money"><input type="number" id="futaWageBase" data-field="futaWageBase" min="0" step="100" inputmode="decimal"></div></div>
+          <div><label for="sutaRate">Employer SUTA / state unemployment rate</label><div class="pct"><input type="number" id="sutaRate" data-field="sutaRate" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="sutaWageBase">SUTA wage base</label><div class="money"><input type="number" id="sutaWageBase" data-field="sutaWageBase" min="0" step="100" inputmode="decimal"></div></div>
+          <div><label for="showEmployerTaxes">Show employer taxes on stub?</label>
+            <select id="showEmployerTaxes" data-field="showEmployerTaxes"><option value="no">No — summary below only</option><option value="yes">Yes — print on stub</option></select></div>
         </div>
         <div id="stateNote" class="callout" style="margin-top:14px"></div>
       </section>
@@ -370,10 +403,18 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.6;max-width:900px}
               <option value="cash">Cash</option>
               <option value="none">Don't show</option>
             </select></div>
+          <div><label for="stubNumber">Paystub number</label><input id="stubNumber" data-field="stubNumber" inputmode="numeric"></div>
           <div><label for="checkNumber">Check number</label><input id="checkNumber" data-field="checkNumber" inputmode="numeric"></div>
           <div><label for="bankName">Bank name (direct deposit)</label><input id="bankName" data-field="bankName"></div>
           <div><label for="accountLast4">Account last 4 only</label><input id="accountLast4" data-field="accountLast4" maxlength="4" inputmode="numeric" placeholder="6789"></div>
-          <div class="full"><label for="memo">Memo / note on stub</label><textarea id="memo" data-field="memo" placeholder="Thank you for your work this period."></textarea></div>
+          <div><label for="ddSplitPct">Direct-deposit split — % to second account</label><div class="pct"><input type="number" id="ddSplitPct" data-field="ddSplitPct" min="0" max="100" step="1" inputmode="decimal"></div></div>
+          <div><label for="ddSplitAmt">…or flat $ to second account</label><div class="money"><input type="number" id="ddSplitAmt" data-field="ddSplitAmt" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="bankName2">Second bank name</label><input id="bankName2" data-field="bankName2"></div>
+          <div><label for="accountLast42">Second account last 4 only</label><input id="accountLast42" data-field="accountLast42" maxlength="4" inputmode="numeric" placeholder="4321"></div>
+          <div><label for="signatureName">Authorized signature — printed name</label><input id="signatureName" data-field="signatureName" placeholder="e.g. Brandi Taylor"></div>
+          <div><label for="signatureTitle">Signer title (optional)</label><input id="signatureTitle" data-field="signatureTitle" placeholder="Owner / Payroll"></div>
+          <div class="full"><label for="memo">Memo on stub / check</label><textarea id="memo" data-field="memo" placeholder="Thank you for your work this period."></textarea></div>
+          <div class="full"><label for="notes">Notes on stub (optional)</label><textarea id="notes" data-field="notes" placeholder="Anything else the employee should see on this stub."></textarea></div>
         </div>
       </section>
 
@@ -404,6 +445,9 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.6;max-width:900px}
           <button type="button" class="btn danger" id="clearData">Clear all data</button>
         </div>
         <div id="draftList" style="margin-top:16px"></div>
+        <p class="note" style="margin:18px 0 8px"><strong>Stub history</strong> — issued stubs you keep for your records. Reopen one to view or reprint it.</p>
+        <div class="actions"><button type="button" class="btn" id="addHistory">Add this stub to history</button></div>
+        <div id="historyList" style="margin-top:12px"></div>
       </section>
 
       <footer>
@@ -505,17 +549,17 @@ var periodEnd=new Date(today), periodStart=new Date(today);periodStart.setDate(p
 var DEFAULTS={
   mode:"mine",template:"modern",accent:"#6d28d9",
   employerName:"OmniCore Works",employerAddress:"",employerCity:"Christiana, TN",employerEin:"",employerContact:"",
-  employeeName:"Brandi Taylor",employeeAddress:"",employeeCity:"Christiana, TN 37037",employeeId:"",jobTitle:"",ssnLast4:"",
+  employeeName:"Brandi Taylor",employeeAddress:"",employeeCity:"Christiana, TN 37037",employeeId:"",jobTitle:"",department:"",ssnLast4:"",companyLogo:"",
   filingStatus:"single",frequency:"26",payType:"hourly",
   periodStart:iso(periodStart),periodEnd:iso(periodEnd),payDate:iso(today),state:"TN",
   hourlyRate:20,regularHours:80,annualSalary:52000,overtimeHours:0,overtimeMult:1.5,
-  bonus:0,bonusMethod:"annualized",commission:0,tips:0,otherEarnLabel:"",otherEarn:0,
+  bonus:0,bonusMethod:"annualized",commission:0,tips:0,otherEarnLabel:"",otherEarn:0,ptoBalance:"",ptoUsed:"",vacationBalance:"",sickBalance:"",
   multiJob:"no",fedExempt:"no",credits:0,extraWithholding:0,otherIncome:0,annualDeductions:0,
-  stateRate:0,stateFlat:0,localName:"",localRate:0,localFlat:0,
+  stateRate:0,stateFlat:0,localName:"",localRate:0,localFlat:0,futaRate:0.6,futaWageBase:7000,sutaRate:0,sutaWageBase:7000,showEmployerTaxes:"no",
   health:0,dental:0,vision:0,hsaFsa:0,k401pct:0,k401amt:0,otherPreLabel:"",otherPre:0,
   roth:0,garnishment:0,childSupport:0,unionDues:0,otherPostLabel:"",otherPost:0,
   priorGross:0,priorNet:0,priorFed:0,priorSs:0,priorMedicare:0,priorState:0,priorLocal:0,priorDeductions:0,
-  payMethod:"direct",checkNumber:"1001",bankName:"",accountLast4:"",memo:"",
+  payMethod:"direct",stubNumber:"1001",checkNumber:"1001",bankName:"",accountLast4:"",ddSplitPct:0,ddSplitAmt:0,bankName2:"",accountLast42:"",signatureName:"",signatureTitle:"",memo:"",notes:"",
   custom:[]
 };
 var state=JSON.parse(JSON.stringify(DEFAULTS));
@@ -672,11 +716,14 @@ function calculate(s){
     state:num(s.priorState)+stateTax, local:num(s.priorLocal)+localTax,
     deductions:num(s.priorDeductions)+deductionsTotal, taxes:taxTotal+num(s.priorFed)+num(s.priorSs)+num(s.priorMedicare)+num(s.priorState)+num(s.priorLocal)
   };
+  var futaBase=num(s.futaWageBase)>0?num(s.futaWageBase):7000;
+  var sutaBase=num(s.sutaWageBase)>0?num(s.sutaWageBase):7000;
   var employer={
     ss:ss, medicare:medicare,
-    futa:0.006*Math.min(gross,Math.max(0,7000-priorGross))
+    futa:(num(s.futaRate)/100)*Math.min(gross,Math.max(0,futaBase-priorGross)),
+    suta:(num(s.sutaRate)/100)*Math.min(gross,Math.max(0,sutaBase-priorGross))
   };
-  employer.total=employer.ss+employer.medicare+employer.futa;
+  employer.total=employer.ss+employer.medicare+employer.futa+employer.suta;
 
   return{periods:periods,earnings:earnings,gross:gross,k401:k401,cafeteria:cafeteria,
     pretaxTotal:pretaxTotal,postTotal:postTotal,deductionsTotal:deductionsTotal,
@@ -703,8 +750,15 @@ function stubHTML(s,c){
   var co=s.employerName||"Company name", emp=s.employeeName||"Employee name";
   var payLine="";
   if(s.payMethod==="direct"){
-    payLine="<strong>Direct deposit</strong> — "+fmt(c.net)+" deposited"+(s.bankName?" to "+esc(s.bankName):"")+
-      (s.accountLast4?" account ending in ••••"+esc(s.accountLast4):"")+" on "+fmtDate(s.payDate)+".";
+    var splitAmt=num(s.ddSplitAmt)>0?Math.min(num(s.ddSplitAmt),Math.max(0,c.net)):Math.max(0,c.net)*Math.min(100,Math.max(0,num(s.ddSplitPct)))/100;
+    if(splitAmt>0&&splitAmt<c.net){
+      payLine="<strong>Direct deposit split</strong> — "+fmt(c.net-splitAmt)+" to "+esc(s.bankName||"primary account")+
+        (s.accountLast4?" ending in ••••"+esc(s.accountLast4):"")+" and "+fmt(splitAmt)+" to "+esc(s.bankName2||"second account")+
+        (s.accountLast42?" ending in ••••"+esc(s.accountLast42):"")+" on "+fmtDate(s.payDate)+".";
+    }else{
+      payLine="<strong>Direct deposit</strong> — "+fmt(c.net)+" deposited"+(s.bankName?" to "+esc(s.bankName):"")+
+        (s.accountLast4?" account ending in ••••"+esc(s.accountLast4):"")+" on "+fmtDate(s.payDate)+".";
+    }
   }else if(s.payMethod==="check"){
     payLine="<strong>Paper check</strong>"+(s.checkNumber?" #"+esc(s.checkNumber):"")+" — "+fmt(c.net)+" dated "+fmtDate(s.payDate)+".";
   }else if(s.payMethod==="cash"){
@@ -717,22 +771,22 @@ function stubHTML(s,c){
       '<div style="text-align:right"><div class="stub-small">Amount</div><div class="amt" style="font-size:19px">'+fmt(c.net)+"</div></div></div>"+
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:16px">'+
       '<div><div class="stub-small">Memo</div><div>'+esc(s.memo||("Payroll "+fmtDate(s.periodStart)+" – "+fmtDate(s.periodEnd)))+'</div></div>'+
-      '<div><div class="sig"></div><div class="stub-small">Authorized signature</div></div></div></div>';
+      '<div><div class="sig-name">'+esc(s.signatureName||"")+'</div><div class="sig"></div><div class="stub-small">Authorized signature'+(s.signatureTitle?" — "+esc(s.signatureTitle):"")+'</div></div></div></div>';
   }
   var dedRows=rows(c.deductionLines,false);
   return '<article class="stub tpl-'+esc(s.template)+'" style="--stub-accent:'+esc(s.accent)+'" aria-label="Paystub preview">'+
-    '<div class="stub-top"><div class="stub-brand"><div class="stub-mark">'+esc(initials(co))+"</div><div>"+
+    '<div class="stub-top"><div class="stub-brand">'+(s.companyLogo?'<img class="stub-logo" src="'+esc(s.companyLogo)+'" alt="">':'<div class="stub-mark">'+esc(initials(co))+"</div>")+"<div>"+
       '<div class="stub-co">'+esc(co)+"</div>"+
       '<div class="stub-small">'+[s.employerAddress,s.employerCity,s.employerContact,s.employerEin?"EIN "+s.employerEin:""].filter(Boolean).map(esc).join("<br>")+"</div>"+
     '</div></div><div class="stub-title"><div class="t">EARNINGS STATEMENT</div><div class="d">'+
       "Pay date: <strong>"+fmtDate(s.payDate)+"</strong><br>Period: "+fmtDate(s.periodStart)+" – "+fmtDate(s.periodEnd)+
-      (s.checkNumber&&s.payMethod==="check"?"<br>Check #"+esc(s.checkNumber):"")+
+      (s.stubNumber?"<br>Paystub #"+esc(s.stubNumber):"")+(s.checkNumber&&s.payMethod==="check"?"<br>Check #"+esc(s.checkNumber):"")+
     "</div></div></div>"+
     '<div class="stub-rule"></div>'+
     '<div class="stub-people"><div><h3>Employee</h3><div class="stub-name">'+esc(emp)+"</div>"+
       '<div class="stub-small">'+[s.employeeAddress,s.employeeCity].filter(Boolean).map(esc).join("<br>")+"</div></div>"+
       "<div><h3>Details</h3><div class=\"stub-small\">"+
-      [s.jobTitle?"Title: "+esc(s.jobTitle):"",s.employeeId?"Employee ID: "+esc(s.employeeId):"",
+      [s.jobTitle?"Title: "+esc(s.jobTitle):"",s.department?"Department: "+esc(s.department):"",s.employeeId?"Employee ID: "+esc(s.employeeId):"",
        s.ssnLast4?"SSN: •••-••-"+esc(s.ssnLast4):"",
        "Filing status: "+esc(c.br.label),
        "Pay schedule: "+({52:"Weekly",26:"Every 2 weeks",24:"Twice a month",12:"Monthly",4:"Quarterly"}[s.frequency]||s.frequency+"× / year")
@@ -761,9 +815,25 @@ function stubHTML(s,c){
       "<tr><td>Gross pay</td><td class=\"num\">"+fmt(c.ytd.gross)+'</td><td class="hide-sm">Taxes withheld</td><td class="num hide-sm">'+fmt(c.ytd.taxes)+"</td></tr>"+
       "<tr><td>Deductions</td><td class=\"num\">"+fmt(c.ytd.deductions)+'</td><td class="hide-sm">Net pay</td><td class="num hide-sm">'+fmt(c.ytd.net)+"</td></tr>"+
     "</tbody></table>"+
+    ((s.ptoBalance!==""&&s.ptoBalance!=null)||(s.vacationBalance!==""&&s.vacationBalance!=null)||(s.sickBalance!==""&&s.sickBalance!=null)||num(s.ptoUsed)>0
+      ?'<div class="stub-sec">Time-off balances</div><table><tbody>'+
+       (s.ptoBalance!==""&&s.ptoBalance!=null?'<tr><td>PTO balance</td><td class="num">'+esc(s.ptoBalance)+' hrs</td></tr>':"")+
+       (num(s.ptoUsed)>0?'<tr><td>PTO used this period</td><td class="num">'+esc(s.ptoUsed)+' hrs</td></tr>':"")+
+       (s.vacationBalance!==""&&s.vacationBalance!=null?'<tr><td>Vacation balance</td><td class="num">'+esc(s.vacationBalance)+' hrs</td></tr>':"")+
+       (s.sickBalance!==""&&s.sickBalance!=null?'<tr><td>Sick balance</td><td class="num">'+esc(s.sickBalance)+' hrs</td></tr>':"")+
+       "</tbody></table>":"")+
+    (s.showEmployerTaxes==="yes"
+      ?'<div class="stub-sec">Employer payroll taxes (estimate, not deducted from employee)</div><table><tbody>'+
+       '<tr><td>Social Security match</td><td class="num">'+fmt(c.employer.ss)+'</td></tr>'+
+       '<tr><td>Medicare match</td><td class="num">'+fmt(c.employer.medicare)+'</td></tr>'+
+       '<tr><td>Federal unemployment (FUTA)</td><td class="num">'+fmt(c.employer.futa)+'</td></tr>'+
+       '<tr><td>State unemployment (SUTA)</td><td class="num">'+fmt(c.employer.suta)+'</td></tr>'+
+       '<tr class="total"><td>Total employer payroll taxes</td><td class="num">'+fmt(c.employer.total)+'</td></tr></tbody></table>':"")+
     (payLine?'<div class="stub-pay">'+payLine+"</div>":"")+
     (s.memo&&s.payMethod!=="check"?'<p class="stub-small" style="margin-top:12px">'+esc(s.memo)+"</p>":"")+
+    (s.notes?'<p class="stub-small" style="margin-top:8px"><strong>Notes:</strong> '+esc(s.notes)+"</p>":"")+
     checkBlock+
+    (s.payMethod!=="check"&&s.signatureName?'<div style="margin-top:22px;max-width:300px"><div class="sig-name">'+esc(s.signatureName)+'</div><div class="sig"></div><div class="stub-small">Authorized signature'+(s.signatureTitle?" — "+esc(s.signatureTitle):"")+"</div></div>":"")+
     '<div class="stub-foot">Tax amounts are estimates for record-keeping and are not an official government document. '+
     "Verify withholding and payroll obligations before relying on this statement.</div>"+
   "</article>";
@@ -792,10 +862,40 @@ function calcHTML(s,c){
   h+='<p class="note" style="margin-top:14px"><strong>Employer cost for this check (not taken from the employee):</strong> '+
      "Social Security match "+fmt(c.employer.ss)+" + Medicare match "+fmt(c.employer.medicare)+
      (c.employer.futa>0?" + federal unemployment (FUTA) est. "+fmt(c.employer.futa):"")+
-     " = <strong>"+fmt(c.employer.total)+"</strong> on top of gross pay. State unemployment insurance is not included — it varies by state and employer.</p>";
+     (c.employer.suta>0?" + state unemployment (SUTA) est. "+fmt(c.employer.suta):"")+
+     " = <strong>"+fmt(c.employer.total)+"</strong> on top of gross pay."+
+     (num(s.sutaRate)>0?"":" Add your SUTA rate and wage base in section 4 to include state unemployment — it varies by state and employer.")+"</p>";
   return h;
 }
 
+var NUM_FIELDS=["hourlyRate","regularHours","annualSalary","overtimeHours","overtimeMult","bonus","commission","tips","otherEarn","ptoBalance","ptoUsed","vacationBalance","sickBalance","credits","extraWithholding","otherIncome","annualDeductions","stateRate","stateFlat","localRate","localFlat","futaRate","futaWageBase","sutaRate","sutaWageBase","health","dental","vision","hsaFsa","k401pct","k401amt","otherPre","roth","garnishment","childSupport","unionDues","otherPost","priorGross","priorNet","priorFed","priorSs","priorMedicare","priorState","priorLocal","priorDeductions","ddSplitPct","ddSplitAmt"];
+function validate(s,c){
+  var errs=[];
+  NUM_FIELDS.forEach(function(k){
+    var v=s[k];
+    if(v===""||v==null)return;
+    if(!isFinite(parseFloat(v)))errs.push([k,"Enter a number (or leave it blank)."]);
+    else if(parseFloat(v)<0)errs.push([k,"Amounts can't be negative — use 0 or a positive amount."]);
+  });
+  ["k401pct","stateRate","localRate","futaRate","sutaRate","ddSplitPct"].forEach(function(k){
+    if(num(s[k])>100)errs.push([k,"That percentage is over 100% — check it."]);
+  });
+  if(num(s.overtimeMult)>0&&num(s.overtimeMult)<1)errs.push(["overtimeMult","Overtime rate is usually at least 1× (time-and-a-half is 1.5)."]);
+  ["periodStart","periodEnd","payDate"].forEach(function(k){
+    if(!s[k])errs.push([k,"Pick a date."]);
+    else if(!/^\d{4}-\d{2}-\d{2}$/.test(s[k])||isNaN(new Date(s[k]+"T12:00:00")))errs.push([k,"That date isn't valid."]);
+  });
+  if(s.periodStart&&s.periodEnd&&s.periodEnd<s.periodStart)errs.push(["periodEnd","The pay period ends before it starts — check the dates."]);
+  if(s.payDate&&s.periodEnd&&s.payDate<s.periodEnd)errs.push(["payDate","Pay date is before the period ends — double-check it."]);
+  [["ssnLast4","SSN last 4"],["accountLast4","Account last 4"],["accountLast42","Second account last 4"]].forEach(function(pair){
+    if(s[pair[0]]&&!/^\d{4}$/.test(String(s[pair[0]]).trim()))errs.push([pair[0],pair[1]+" should be exactly 4 digits — never enter a full number."]);
+  });
+  if(s.employerEin&&!/^\d{2}-?\d{7}$/.test(String(s.employerEin).trim()))errs.push(["employerEin","EIN format looks off — it should look like 12-3456789."]);
+  if(c&&num(s.ddSplitAmt)>Math.max(0,c.net)&&c.net>=0)errs.push(["ddSplitAmt","The split amount is more than net pay ("+fmt(c.net)+")."]);
+  if(num(s.ptoUsed)>0&&s.ptoBalance!==""&&s.ptoBalance!=null&&num(s.ptoUsed)>num(s.ptoBalance))errs.push(["ptoUsed","PTO used is more than the PTO balance entered."]);
+  (s.custom||[]).forEach(function(cu){if(num(cu.amount)<0)errs.push([null,"A custom deduction amount is negative — amounts can't be negative."])});
+  return errs;
+}
 function warnings(s,c){
   var w=[];
   if(!s.employeeName)w.push(["","Add the employee's name so the stub is complete."]);
@@ -806,7 +906,7 @@ function warnings(s,c){
   if(c.ssTaxable<c.ficaWages&&c.ficaWages>0)w.push(["","Social Security stopped at the 2026 wage cap of $184,500 — only "+fmt(c.ssTaxable)+" of this check was taxed for Social Security."]);
   if(c.addl>0)w.push(["","Additional Medicare Tax applies: wages paid this year passed $200,000, so an extra 0.9% is withheld (employee only, no employer match)."]);
   if(num(s.priorGross)>0&&num(s.priorNet)===0)w.push(["","Prior YTD gross is entered but prior YTD net is $0, so the year-to-date net on the stub only counts this check."]);
-  if(s.periodStart&&s.periodEnd&&s.periodEnd<s.periodStart)w.push(["bad","The pay period ends before it starts — check the dates."]);
+  validate(s,c).forEach(function(e){w.push(["bad",e[1]])});
   return w.map(function(x){return '<div class="warning '+x[0]+'">'+x[1]+"</div>"}).join("");
 }
 
@@ -816,6 +916,14 @@ function render(){
   $("#stubMount").innerHTML=stubHTML(state,c);
   $("#calcTable").innerHTML=calcHTML(state,c);
   $("#warnings").innerHTML=warnings(state,c);
+  var badFields={};validate(state,c).forEach(function(e){if(e[0])badFields[e[0]]=1});
+  $$("[data-field]").forEach(function(el){
+    var bad=!!badFields[el.getAttribute("data-field")];
+    el.classList.toggle("invalid",bad);
+    if(bad)el.setAttribute("aria-invalid","true");else el.removeAttribute("aria-invalid");
+  });
+  var lp=$("#logoPreview"),rl=$("#removeLogo");
+  if(lp){if(state.companyLogo){lp.src=state.companyLogo;lp.hidden=false;rl.hidden=false}else{lp.hidden=true;rl.hidden=true}}
   $("#barGross").textContent="Gross "+fmt(c.gross)+" · Taxes "+fmt(c.taxTotal);
   $("#barNet").textContent=fmt(c.net);
   var noTax=!!NO_TAX[state.state];
@@ -841,7 +949,16 @@ function fileBase(){
   var who=(state.employeeName||"employee").trim().replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"employee";
   return "paystub-"+who+"-"+(state.payDate||iso(new Date()));
 }
+function blockedByValidation(){
+  readForm();var c=calculate(state);var errs=validate(state,c);
+  if(errs.length){render();toast("Fix the highlighted fields first: "+errs[0][1]);
+    var el=errs[0][0]?document.getElementById(errs[0][0]):null;
+    if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
+    return true}
+  return false;
+}
 function downloadStub(){
+  if(blockedByValidation())return;
   readForm();var c=calculate(state);
   var css=$$("style").map(function(el){return el.textContent}).join("\n");
   var html="<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"+
@@ -876,6 +993,60 @@ function saveDraft(silent){
   if(!silent)toast("Draft saved in this browser — it will be here when you come back.");
 }
 
+/* ---- saved profiles & stub history (localStorage) ---- */
+var PROFILE_KEY="paystub-generator-profiles-v1", HISTORY_KEY="paystub-generator-history-v1";
+var profiles={employer:[],employee:[]}, stubHistory=[];
+try{var pp=JSON.parse(window.localStorage.getItem(PROFILE_KEY)||"null");if(pp&&pp.employer&&pp.employee)profiles=pp}catch(e){}
+try{var hh=JSON.parse(window.localStorage.getItem(HISTORY_KEY)||"null");if(Array.isArray(hh))stubHistory=hh}catch(e){}
+function persistProfiles(){try{window.localStorage.setItem(PROFILE_KEY,JSON.stringify(profiles))}catch(e){toast("Browser storage is full — remove the logo or old drafts and try again.")}}
+function persistHistory(){try{window.localStorage.setItem(HISTORY_KEY,JSON.stringify(stubHistory))}catch(e){toast("Browser storage is full — delete old history or drafts and try again.")}}
+var EMPLOYER_FIELDS=["employerName","employerAddress","employerCity","employerEin","employerContact","companyLogo","signatureName","signatureTitle","futaRate","futaWageBase","sutaRate","sutaWageBase"];
+var EMPLOYEE_FIELDS=["employeeName","employeeAddress","employeeCity","employeeId","jobTitle","department","ssnLast4","filingStatus","state","payType","hourlyRate","annualSalary","bankName","accountLast4","bankName2","accountLast42","ddSplitPct","ddSplitAmt","ptoBalance","vacationBalance","sickBalance"];
+function pick(fields){var o={};fields.forEach(function(k){o[k]=state[k]});return o}
+function renderProfiles(){
+  [["employer","#employerProfileSel"],["employee","#employeeProfileSel"]].forEach(function(pair){
+    var sel=$(pair[1]);if(!sel)return;var cur=sel.value;
+    sel.innerHTML='<option value="">— '+(profiles[pair[0]].length?"pick a saved profile":"none saved")+' —</option>'+
+      profiles[pair[0]].map(function(pr,i){return '<option value="'+i+'">'+esc(pr.name)+"</option>"}).join("");
+    sel.value=cur;
+  });
+}
+function saveProfile(kind,fields,nameKey,label){
+  readForm();
+  var name=(state[nameKey]||"").trim();
+  if(!name){toast("Enter the "+label+" name first, then save the profile.");return}
+  var existing=-1;
+  profiles[kind].forEach(function(pr,i){if(pr.name.toLowerCase()===name.toLowerCase())existing=i});
+  var entry={name:name,data:pick(fields)};
+  if(existing>-1)profiles[kind][existing]=entry;else profiles[kind].push(entry);
+  persistProfiles();renderProfiles();
+  $("#"+kind+"ProfileSel").value=String(existing>-1?existing:profiles[kind].length-1);
+  toast(label+" profile saved for "+name+".");
+}
+function loadProfile(kind){
+  var sel=$("#"+kind+"ProfileSel");if(!sel||sel.value==="")return;
+  var pr=profiles[kind][+sel.value];if(!pr)return;
+  readForm();Object.assign(state,JSON.parse(JSON.stringify(pr.data)));
+  writeForm();render();toast("Loaded "+pr.name+".");
+}
+function deleteProfile(kind,label){
+  var sel=$("#"+kind+"ProfileSel");if(!sel||sel.value===""){toast("Pick a saved "+label+" profile to delete.");return}
+  var name=profiles[kind][+sel.value].name;
+  profiles[kind].splice(+sel.value,1);persistProfiles();renderProfiles();
+  toast("Deleted "+label+" profile for "+name+".");
+}
+function renderHistory(){
+  var mount=$("#historyList");if(!mount)return;
+  if(!stubHistory.length){mount.innerHTML='<p class="note">No stubs in history yet.</p>';return}
+  mount.innerHTML=stubHistory.map(function(h,i){
+    return '<div class="draft"><div><b>'+esc(h.state.employeeName||"Employee")+" — "+esc(fmtDate(h.state.payDate))+
+      (h.state.stubNumber?" · stub #"+esc(h.state.stubNumber):"")+"</b>"+
+      "<span>"+esc(h.state.employerName||"")+" · gross "+fmt(h.gross)+" · net "+fmt(h.net)+" · added "+esc(h.savedAt)+"</span></div>"+
+      '<div class="actions"><button type="button" class="btn small" data-hload="'+i+'">Reopen</button>'+
+      '<button type="button" class="btn small danger" data-hdel="'+i+'">Delete</button></div></div>';
+  }).join("");
+}
+
 /* events */
 $("#formCol").addEventListener("input",render);
 $("#formCol").addEventListener("change",render);
@@ -908,8 +1079,9 @@ $("#customRows").addEventListener("click",function(e){
   readForm();state.custom.splice(+b.getAttribute("data-remove"),1);
   renderCustom();render();
 });
-$("#saveDraft").addEventListener("click",function(){saveDraft(false)});
+$("#saveDraft").addEventListener("click",function(){if(!blockedByValidation())saveDraft(false)});
 $("#duplicateStub").addEventListener("click",function(){
+  if(blockedByValidation())return;
   readForm();var c=calculate(state);
   saveDraft(true);
   /* roll YTD forward and advance dates by one period */
@@ -927,10 +1099,12 @@ $("#duplicateStub").addEventListener("click",function(){
     d.setDate(d.getDate()+days);state[k]=iso(d);
   });
   if(/^\d+$/.test(state.checkNumber))state.checkNumber=String(+state.checkNumber+1);
+  if(/^\d+$/.test(state.stubNumber))state.stubNumber=String(+state.stubNumber+1);
   writeForm();render();
   toast("Duplicated for the next period — dates moved forward and year-to-date totals rolled in. Previous stub is in your drafts.");
 });
 $("#exportJson").addEventListener("click",function(){
+  if(blockedByValidation())return;
   readForm();
   download(fileBase()+"-draft.json",JSON.stringify({app:"paystub-generator",version:1,state:state},null,2),"application/json");
   toast("Draft file downloaded — load it back here any time.");
@@ -951,6 +1125,7 @@ $("#importFile").addEventListener("change",function(e){
   reader.readAsText(f);
 });
 $("#downloadCsv").addEventListener("click",function(){
+  if(blockedByValidation())return;
   readForm();var c=calculate(state);
   function q(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
   var rowsCsv=[["Employer","Employee","Period start","Period end","Pay date","Gross","Federal tax","Social Security","Medicare","Additional Medicare","State tax","Local tax","Deductions","Net","YTD gross","YTD net"],
@@ -962,6 +1137,7 @@ $("#downloadCsv").addEventListener("click",function(){
   toast("Payroll CSV downloaded.");
 });
 $("#copySummary").addEventListener("click",function(){
+  if(blockedByValidation())return;
   readForm();var c=calculate(state);
   var text="Paystub — "+(state.employeeName||"Employee")+" at "+(state.employerName||"Employer")+"\n"+
     "Period "+fmtDate(state.periodStart)+" to "+fmtDate(state.periodEnd)+", paid "+fmtDate(state.payDate)+"\n"+
@@ -983,23 +1159,63 @@ $("#clearConfirm").addEventListener("click",function(){
   $("#clearDialog").close();
   state=JSON.parse(JSON.stringify(DEFAULTS));
   ["employerName","employerAddress","employerCity","employerEin","employerContact","employeeName","employeeAddress",
-   "employeeCity","employeeId","jobTitle","ssnLast4","bankName","accountLast4","memo","localName"].forEach(function(k){state[k]=""});
+   "employeeCity","employeeId","jobTitle","department","ssnLast4","bankName","accountLast4","bankName2","accountLast42","signatureName","signatureTitle","memo","notes","localName","companyLogo"].forEach(function(k){state[k]=""});
+  state.ptoBalance="";state.ptoUsed="";state.vacationBalance="";state.sickBalance="";
   ["hourlyRate","regularHours","annualSalary","bonus","commission","tips"].forEach(function(k){state[k]=0});
-  drafts=[];persistDrafts();writeForm();renderDrafts();render();
+  drafts=[];persistDrafts();stubHistory=[];persistHistory();profiles={employer:[],employee:[]};persistProfiles();writeForm();renderDrafts();renderHistory();renderProfiles();render();
   toast("All data cleared.");
 });
+$("#saveEmployerProfile").addEventListener("click",function(){saveProfile("employer",EMPLOYER_FIELDS,"employerName","employer")});
+$("#saveEmployeeProfile").addEventListener("click",function(){saveProfile("employee",EMPLOYEE_FIELDS,"employeeName","employee")});
+$("#deleteEmployerProfile").addEventListener("click",function(){deleteProfile("employer","employer")});
+$("#deleteEmployeeProfile").addEventListener("click",function(){deleteProfile("employee","employee")});
+$("#employerProfileSel").addEventListener("change",function(){loadProfile("employer")});
+$("#employeeProfileSel").addEventListener("change",function(){loadProfile("employee")});
+$("#addHistory").addEventListener("click",function(){
+  if(blockedByValidation())return;
+  readForm();var c=calculate(state);
+  stubHistory.unshift({state:JSON.parse(JSON.stringify(state)),gross:c.gross,net:c.net,
+    savedAt:new Date().toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})});
+  persistHistory();renderHistory();
+  toast("Stub added to history — reopen it any time from section 8.");
+});
+$("#historyList").addEventListener("click",function(e){
+  var load=e.target.closest("[data-hload]"),del=e.target.closest("[data-hdel]");
+  if(load){state=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),JSON.parse(JSON.stringify(stubHistory[+load.getAttribute("data-hload")].state)));writeForm();render();toast("Stub reopened from history.")}
+  if(del){stubHistory.splice(+del.getAttribute("data-hdel"),1);persistHistory();renderHistory();toast("Removed from history.")}
+});
+$("#logoFile").addEventListener("change",function(e){
+  var f=e.target.files[0];if(!f)return;
+  if(f.size>5*1024*1024){toast("That logo file is over 5 MB — pick a smaller one.");e.target.value="";return}
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=400,scale=Math.min(1,max/Math.max(img.width,img.height));
+      var canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+      readForm();state.companyLogo=canvas.toDataURL("image/png");
+      render();toast("Logo added — it shows on the stub and saves with drafts and employer profiles.");
+    };
+    img.onerror=function(){toast("That file could not be read as an image.")};
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(f);e.target.value="";
+});
+$("#removeLogo").addEventListener("click",function(){readForm();state.companyLogo="";render();toast("Logo removed.")});
 $("#draftList").addEventListener("click",function(e){
   var load=e.target.closest("[data-load]"),del=e.target.closest("[data-del]");
-  if(load){state=JSON.parse(JSON.stringify(drafts[+load.getAttribute("data-load")].state));writeForm();render();toast("Draft loaded.")}
+  if(load){state=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),JSON.parse(JSON.stringify(drafts[+load.getAttribute("data-load")].state)));writeForm();render();toast("Draft loaded.")}
   if(del){drafts.splice(+del.getAttribute("data-del"),1);persistDrafts();renderDrafts();toast("Draft deleted.")}
 });
 
-writeForm();renderDrafts();render();
+writeForm();renderDrafts();renderProfiles();renderHistory();render();
 </script>
 <script>
 (function(){
 var PRO_HASHES=["d4b2611a5e0ea9161ab52fd67202fc5c6f83c729f658b6e660d30610a1ac9c28", "037cee82eb3c0e44128af51e0a35e5769545203396e32612f1d43f96a3d97944", "27c01783e64c85cfb1c4d343061c48353a2a8b915d81972c6890e0c737da04da", "63f9129652f029d1062994d9b3d4d7a03818f5b0067a2c7b99700722f5a0f1f9", "b0f2a736e08fb4d4469a4a901a4d5559dffdd2822c3bfd9ef38df7e9381e8827", "96652074b5e60a703954510c87e4bbe189636d407a9acd0921e7c93dd8dc122e", "fd08e23e93270535732705ca16f22f0bf7366684b94dc39f7f9c8faa0d0449a0", "02b12a11d4b165de4fb233c2c5c5faad784d47faa0ba2e69215f6feb710edd58", "12a3930939e4a8c7288244cb6445a24bd677ecb715ce8328e043e8a219dc059b", "163c7f9e30099ff41294bb35eec8ee1ebf0b37a2e337f0e7c9b41228c4c2c9e5", "f33e0b4e4a2269239631af2c3286e364a512f8d6c7ae40d10d9defc1fd011751", "813ef81eca08e2bb45c14de9d63edc62b0140ae86c9398257247364fcc0fa245", "2b4b8e6a9524b0e6be61b1be21c379d220d7d93511ccc7b7f8a0ee3919617c05", "1f6807ab10fe63f113024911de2a0fb7545daa729f6daa0021857cec517a8bb0", "6e46ced5aac89fc4a80e29bb8a53ea413ae647291b27fad40afb0a6a1bd5f49e", "ded08354e8bb2965fd5a0083881e21ae530b1cadde7f799a3e5166dbe83af37a", "0b7040c3df6d6281bfb76d3a7951252c04b07385913c665088dd1f2094105670", "d24bc6b47fbae0204535243168c1170d99ff7679ff89b9be7a856422d14abe78", "b9d823ccd2e1e9d96e317391d9b87a7c2f09aa8a4c832540d4e291c22f7363a5", "6f6ea7b8ff466644ec51cedd6104a7e55a3e0e9d28e38f0688c58d022f7b1318"];
-var GATED=["downloadStub","downloadStub2","saveDraft","duplicateStub","exportJson","downloadCsv","copySummary"];
+var GATED=["downloadStub","downloadStub2","saveDraft","duplicateStub","exportJson","downloadCsv","copySummary","saveEmployerProfile","saveEmployeeProfile","addHistory"];
 function isPro(){try{return localStorage.getItem("thornpaystub-pro")==="1"}catch(e){return false}}
 function renderPro(){var b=document.getElementById("proBar");if(b)b.style.display=isPro()?"none":"flex";document.body.classList.toggle("not-pro",!isPro())}
 function openUnlock(){var d=document.getElementById("unlockDialog");if(d&&!d.open)d.showModal()}
