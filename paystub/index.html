@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Mighty Thorn Paystub Generator — OmniCore Works</title>
+<meta name="description" content="Make professional paystubs with federal, Social Security, Medicare and state taxes calculated. Free calculator and preview; Pro unlocks print/PDF, saved drafts, duplicate-for-next-period and payroll CSV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#edf0f6; --panel:#ffffff; --panel2:#f6f7fb; --ink:#191423; --muted:#5d5870;
+  --line:#d9dcea; --accent:#6d28d9; --accent2:#be185d; --good:#047857; --warn:#b45309; --bad:#b91c1c;
+  --input:#ffffff; --shadow:0 18px 45px rgba(25,20,35,.13); --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#100e1a;--panel:#1b1829;--panel2:#221e36;--ink:#f2effc;--muted:#b3acc9;--line:#373152;
+  --accent:#a78bfa;--accent2:#f472b6;--good:#34d399;--warn:#fbbf24;--bad:#f87171;--input:#14111f;
+  --shadow:0 18px 45px rgba(0,0,0,.45)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Libre Franklin",system-ui,sans-serif;
+  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 74px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input:not([type=file]){min-height:42px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+.wrap{max-width:1440px;margin:0 auto;padding:18px 16px 30px}
+.intro{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin:4px 0 16px}
+.intro h1{font-family:Archivo,sans-serif;font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;letter-spacing:-.02em}
+.intro p{margin:7px 0 0;color:var(--muted);max-width:720px;line-height:1.45}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:8px;box-shadow:var(--shadow);margin-bottom:16px}
+.mode{border:1px solid transparent;background:transparent;border-radius:12px;padding:11px 10px;text-align:left;min-height:58px}
+.mode b{display:block;font-family:Archivo,sans-serif;font-size:15px}
+.mode span{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.3}
+.mode[aria-pressed=true]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.mode[aria-pressed=true] span{color:rgba(255,255,255,.86)}
+.grid{display:grid;grid-template-columns:minmax(430px,1fr) minmax(430px,1.05fr);gap:18px;align-items:start}
+.grid>*{min-width:0}
+.form-col,aside,.card{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:18px;margin-bottom:16px}
+.card h2{font-family:Archivo,sans-serif;font-size:18px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+.card h2 .n{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;flex:0 0 auto;
+  background:var(--panel2);border:1px solid var(--line);font-size:13px;color:var(--accent)}
+.card .hint{color:var(--muted);font-size:13px;line-height:1.45;margin:0 0 14px 37px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+input,select,textarea{width:100%;min-width:0;background:var(--input);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+textarea{min-height:64px;resize:vertical}
+.money{position:relative}.money input{padding-left:24px}.money::before{content:"$";position:absolute;left:10px;bottom:11px;color:var(--muted);z-index:1}
+.pct{position:relative}.pct input{padding-right:28px}.pct::after{content:"%";position:absolute;right:11px;bottom:11px;color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.45}
+.note strong{color:var(--ink)}
+.callout{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5}
+.callout.warn{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+.actions{display:flex;flex-wrap:wrap;gap:9px}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:10px 15px;font-weight:700;min-height:44px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0}
+.btn.danger{color:var(--bad)}
+.btn.small{min-height:38px;padding:7px 11px;font-size:13px}
+.swatches{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid transparent;padding:0}
+.swatch[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset}
+.custom-row{display:grid;grid-template-columns:1.4fr .8fr .9fr .9fr auto;gap:8px;margin-bottom:9px;align-items:end}
+.draft{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);
+  border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--panel2)}
+.draft b{display:block;font-size:14px}.draft span{font-size:12px;color:var(--muted)}
+.calc{font-size:13.5px;line-height:1.55}
+.calc table{width:100%;border-collapse:collapse}
+.calc td{padding:6px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+.calc td:last-child{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap;padding-left:12px}
+.calc .tot td{font-weight:800;border-bottom:0}
+.warnings{display:grid;gap:8px;margin-top:12px}
+.warning{border-radius:11px;padding:10px 12px;font-size:13px;line-height:1.45;background:color-mix(in srgb,var(--warn) 13%,var(--panel));
+  border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line))}
+.warning.bad{background:color-mix(in srgb,var(--bad) 12%,var(--panel));border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.sources{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+.sources a{color:var(--accent)}
+aside{position:sticky;top:14px}
+.preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 10px}
+.preview-head h2{font-family:Archivo,sans-serif;margin:0;font-size:18px}
+.live{font-size:12px;font-weight:700;color:var(--good)}
+/* ---------- the stub itself (always paper) ---------- */
+.stub{background:#fff;color:#1c1a26;border-radius:8px;box-shadow:var(--shadow);padding:30px 32px;
+  font-family:"Libre Franklin",sans-serif;--stub-accent:#6d28d9;overflow:hidden}
+.stub *{box-sizing:border-box}
+.stub-top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}
+.stub-brand{display:flex;gap:13px;align-items:flex-start;min-width:0}
+.stub-mark{width:50px;height:50px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;color:#fff;
+  font-family:Archivo,sans-serif;font-weight:800;font-size:18px;background:var(--stub-accent)}
+.stub-co{font-family:Archivo,sans-serif;font-size:21px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.stub-small{font-size:12px;color:#5b576e;line-height:1.5;overflow-wrap:anywhere}
+.stub-title{text-align:right;flex:0 0 auto}
+.stub-title .t{font-family:Archivo,sans-serif;font-weight:800;letter-spacing:.14em;font-size:14px;color:var(--stub-accent)}
+.stub-title .d{font-size:12px;color:#5b576e;margin-top:4px;line-height:1.55}
+.stub-rule{height:4px;border-radius:3px;background:var(--stub-accent);margin:18px 0}
+.stub-people{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.stub-people h3{margin:0 0 5px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#7a7590}
+.stub-name{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.stub table{width:100%;border-collapse:collapse;font-size:13px}
+.stub th{text-align:left;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#7a7590;
+  padding:7px 8px;border-bottom:2px solid #e3e1ee}
+.stub td{padding:7px 8px;border-bottom:1px solid #eeecf5;vertical-align:top}
+.stub .num{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.stub th.num{text-align:right}
+.stub tr.total td{font-weight:800;border-top:2px solid #d8d4e8;border-bottom:0;background:#f7f6fb}
+.stub-sec{font-family:Archivo,sans-serif;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;
+  margin:18px 0 4px;color:var(--stub-accent)}
+.stub-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.stub-summary div{background:#f7f6fb;border:1px solid #e6e3f2;border-radius:11px;padding:11px 12px}
+.stub-summary span{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7a7590;font-weight:700}
+.stub-summary b{display:block;font-family:"IBM Plex Mono",monospace;font-size:16px;margin-top:4px}
+.stub-summary .net{background:var(--stub-accent);border-color:var(--stub-accent);color:#fff}
+.stub-summary .net span{color:rgba(255,255,255,.85)}
+.stub-pay{margin-top:16px;border:1px dashed #c9c3de;border-radius:11px;padding:12px 14px;font-size:13px;line-height:1.6}
+.stub-foot{margin-top:18px;font-size:11px;color:#7a7590;line-height:1.55;border-top:1px solid #eeecf5;padding-top:11px}
+.stub-check{margin-top:20px;border-top:2px dashed #b9b2d4;padding-top:16px}
+.stub-check .amt{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.sig{border-bottom:1px solid #8f89ab;min-height:30px}
+/* templates */
+.stub.tpl-classic{font-family:Georgia,"Times New Roman",serif;border:1px solid #d8d4e8}
+.stub.tpl-classic .stub-co,.stub.tpl-classic .stub-title .t,.stub.tpl-classic .stub-sec{font-family:Georgia,serif}
+.stub.tpl-classic .stub-mark{border-radius:50%;background:#fff;color:var(--stub-accent);border:2px solid var(--stub-accent)}
+.stub.tpl-classic .stub-rule{height:1px;background:#1c1a26;box-shadow:0 3px 0 -1px #1c1a26}
+.stub.tpl-classic .stub-summary div{border-radius:0;background:#fff}
+.stub.tpl-classic .stub-summary .net{background:#1c1a26;border-color:#1c1a26}
+.stub.tpl-compact{padding:20px 22px;font-size:12.5px}
+.stub.tpl-compact .stub-rule{margin:12px 0}
+.stub.tpl-compact .stub-sec{margin-top:12px}
+.stub.tpl-compact td{padding:5px 7px}
+.stub.tpl-compact .stub-summary{grid-template-columns:repeat(2,1fr)}
+.stub.tpl-modern .stub-top{margin:-30px -32px 0;padding:26px 32px 20px;background:var(--stub-accent);color:#fff}
+.stub.tpl-modern .stub-small,.stub.tpl-modern .stub-title .d{color:rgba(255,255,255,.85)}
+.stub.tpl-modern .stub-title .t{color:#fff}
+.stub.tpl-modern .stub-mark{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5)}
+.stub.tpl-modern .stub-rule{display:none}
+.stub.tpl-modern .stub-people{margin-top:20px}
+.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--panel) 94%,transparent);
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.stickybar .in{max-width:1440px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.stickybar .amt{font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.35}
+.stickybar .amt b{font-size:19px}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:96px;z-index:40;background:var(--ink);color:var(--bg);
+  padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:22px;max-width:420px;width:calc(100vw - 32px)}
+dialog::backdrop{background:rgba(10,8,20,.55)}
+footer{color:var(--muted);font-size:12.5px;line-height:1.6;max-width:900px}
+@media(max-width:1020px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  aside{position:static;order:-1}
+}
+@media(max-width:640px){
+  .wrap{padding:14px 11px 24px}
+  .modes{grid-template-columns:1fr}
+  .mode{min-height:48px}
+  .fields{grid-template-columns:1fr 1fr;gap:10px}
+  .fields .full{grid-column:1/-1}
+  .card{padding:15px 13px}
+  .card .hint{margin-left:0}
+  .custom-row{grid-template-columns:1fr 1fr}
+  .stub{padding:20px 16px}
+  .stub.tpl-modern .stub-top{margin:-20px -16px 0;padding:20px 16px 16px}
+  .stub-people{grid-template-columns:1fr}
+  .stub-top{flex-direction:column}
+  .stub-title{text-align:left}
+  .stub-co{overflow-wrap:normal}
+  .preview-head{flex-wrap:wrap}
+  .calc td:last-child{white-space:normal}
+  .stickybar .amt{font-size:12.5px}
+  .stickybar .amt b{font-size:16px}
+  .stub-summary{grid-template-columns:1fr 1fr}
+  .stub table{font-size:12px}
+  .stub th,.stub td{padding:6px 4px}
+  .hide-sm{display:none}
+  .stickybar .btn{padding:10px 12px}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .intro,.modes,.form-col,.preview-head,.stickybar,.toast,footer,.no-print{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .grid{display:block}
+  aside{position:static}
+  .stub{box-shadow:none;border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="intro">
+    <div>
+      <h1>Make a paystub with every tax line shown</h1>
+      <p>Federal withholding estimate, Social Security, Medicare, state &amp; local tax, benefits and other deductions, year-to-date totals — calculated live as you type. Built for your own stubs and for paying employees. Free to calculate and preview — Pro unlocks printing, saving and exports.</p>
+    </div>
+  </header>
+
+  <nav class="modes" aria-label="Who is this paystub for">
+    <button type="button" class="mode" data-mode="mine" aria-pressed="true"><b>My paystub</b><span>Your own earnings statement</span></button>
+    <button type="button" class="mode" data-mode="employees" aria-pressed="false"><b>For my employees</b><span>Issue stubs + see employer payroll cost</span></button>
+    <button type="button" class="mode" data-mode="sellable" aria-pressed="false"><b>OmniCore product</b><span>Branded templates ready to sell</span></button>
+  </nav>
+
+
+  <div id="proBar" class="no-print" style="background:linear-gradient(135deg,#5b3df0,#7b5cff);color:#fff;border-radius:16px;padding:14px 16px;margin:14px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:220px"><b>Go Pro — $14.99 one time, unlimited paystubs</b><br>
+    <span style="opacity:.92;font-size:14px">Free includes the full tax calculator and live preview. Pro unlocks print/PDF download, saved drafts, duplicate-for-next-period with YTD roll-forward, and payroll CSV.</span></div>
+    <a href="https://btaylor204.gumroad.com/l/thornpaystub" target="_blank" rel="noopener" style="background:#fff;color:#4c2bd9;font-weight:700;text-decoration:none;padding:11px 18px;border-radius:10px">Get Pro on Gumroad</a>
+    <button type="button" id="proUnlockBtn" style="background:transparent;color:#fff;border:2px solid #fff;font-weight:700;padding:10px 16px;border-radius:10px">Enter unlock code</button>
+  </div>
+  <div id="proPrintMsg" style="display:none">Printing is a Pro feature of Mighty Thorn Paystub Generator. Unlock Pro at apps.omnicoreworks.com/paystub/</div>
+  <div class="grid">
+    <div class="form-col" id="formCol">
+
+      <section class="card">
+        <h2><span class="n">1</span>Template &amp; branding</h2>
+        <p class="hint">Pick a look and accent color. The preview updates instantly and prints exactly as shown.</p>
+        <div class="fields">
+          <div><label for="template">Template</label>
+            <select id="template" data-field="template">
+              <option value="modern">Modern — color header</option>
+              <option value="classic">Classic — ledger style</option>
+              <option value="compact">Compact — fits more lines</option>
+            </select></div>
+          <div><label>Accent color</label>
+            <div class="swatches" id="swatches">
+              <button type="button" class="swatch" data-accent="#6d28d9" style="background:#6d28d9" aria-label="Violet" aria-pressed="true"></button>
+              <button type="button" class="swatch" data-accent="#be185d" style="background:#be185d" aria-label="Black cherry" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-accent="#0f766e" style="background:#0f766e" aria-label="Teal" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-accent="#1d4ed8" style="background:#1d4ed8" aria-label="Blue" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-accent="#292524" style="background:#292524" aria-label="Charcoal" aria-pressed="false"></button>
+            </div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">2</span>Employer &amp; employee</h2>
+        <p class="hint">Only the name is required. Leave anything blank and it stays off the stub. Never enter a full Social Security number — last 4 digits only, if at all.</p>
+        <div class="fields">
+          <div class="full"><label for="employerName">Employer / company name</label><input id="employerName" data-field="employerName" autocomplete="organization"></div>
+          <div><label for="employerAddress">Employer address</label><input id="employerAddress" data-field="employerAddress" placeholder="Street address"></div>
+          <div><label for="employerCity">Employer city, state ZIP</label><input id="employerCity" data-field="employerCity" placeholder="Christiana, TN 37037"></div>
+          <div><label for="employerEin">Employer EIN (optional)</label><input id="employerEin" data-field="employerEin" placeholder="XX-XXXXXXX"></div>
+          <div><label for="employerContact">Employer phone / email (optional)</label><input id="employerContact" data-field="employerContact"></div>
+          <div class="full"><label for="employeeName">Employee name</label><input id="employeeName" data-field="employeeName" autocomplete="name"></div>
+          <div><label for="employeeAddress">Employee address</label><input id="employeeAddress" data-field="employeeAddress" placeholder="Street address"></div>
+          <div><label for="employeeCity">Employee city, state ZIP</label><input id="employeeCity" data-field="employeeCity"></div>
+          <div><label for="employeeId">Employee ID (optional)</label><input id="employeeId" data-field="employeeId"></div>
+          <div><label for="jobTitle">Job title / department</label><input id="jobTitle" data-field="jobTitle"></div>
+          <div><label for="ssnLast4">SSN last 4 (optional)</label><input id="ssnLast4" data-field="ssnLast4" maxlength="4" inputmode="numeric" placeholder="1234"></div>
+          <div><label for="filingStatus">Filing status (Form W-4)</label>
+            <select id="filingStatus" data-field="filingStatus">
+              <option value="single">Single</option>
+              <option value="mfj">Married filing jointly</option>
+              <option value="hoh">Head of household</option>
+              <option value="mfs">Married filing separately</option>
+            </select></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">3</span>Pay period &amp; earnings</h2>
+        <p class="hint">Hourly or salary, plus overtime, bonus, commission, tips and anything else. Starting numbers are an example — replace them with the real pay.</p>
+        <div class="fields">
+          <div><label for="frequency">Pay frequency</label>
+            <select id="frequency" data-field="frequency">
+              <option value="52">Weekly (52 / year)</option>
+              <option value="26" selected>Every 2 weeks (26 / year)</option>
+              <option value="24">Twice a month (24 / year)</option>
+              <option value="12">Monthly (12 / year)</option>
+              <option value="4">Quarterly (4 / year)</option>
+            </select></div>
+          <div><label for="payType">Pay type</label>
+            <select id="payType" data-field="payType">
+              <option value="hourly">Hourly</option>
+              <option value="salary">Salary</option>
+            </select></div>
+          <div><label for="periodStart">Pay period start</label><input type="date" id="periodStart" data-field="periodStart"></div>
+          <div><label for="periodEnd">Pay period end</label><input type="date" id="periodEnd" data-field="periodEnd"></div>
+          <div><label for="payDate">Pay date</label><input type="date" id="payDate" data-field="payDate"></div>
+          <div><label for="state">Work state (for state tax)</label><select id="state" data-field="state"></select></div>
+          <div><label for="hourlyRate">Hourly rate</label><div class="money"><input type="number" id="hourlyRate" data-field="hourlyRate" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="regularHours">Regular hours this period</label><input type="number" id="regularHours" data-field="regularHours" min="0" step="0.25" inputmode="decimal"></div>
+          <div><label for="annualSalary">Annual salary (if salary)</label><div class="money"><input type="number" id="annualSalary" data-field="annualSalary" min="0" step="100" inputmode="decimal"></div></div>
+          <div><label for="overtimeHours">Overtime hours</label><input type="number" id="overtimeHours" data-field="overtimeHours" min="0" step="0.25" inputmode="decimal"></div>
+          <div><label for="overtimeMult">Overtime rate (× hourly)</label><input type="number" id="overtimeMult" data-field="overtimeMult" min="1" step="0.1" inputmode="decimal"></div>
+          <div><label for="bonus">Bonus</label><div class="money"><input type="number" id="bonus" data-field="bonus" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="bonusMethod">Bonus tax method</label>
+            <select id="bonusMethod" data-field="bonusMethod">
+              <option value="annualized">Taxed like regular pay</option>
+              <option value="supplemental">Supplemental flat 22% federal</option>
+            </select></div>
+          <div><label for="commission">Commission</label><div class="money"><input type="number" id="commission" data-field="commission" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="tips">Tips</label><div class="money"><input type="number" id="tips" data-field="tips" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="otherEarnLabel">Other earnings — name</label><input id="otherEarnLabel" data-field="otherEarnLabel" placeholder="PTO payout, allowance…"></div>
+          <div><label for="otherEarn">Other earnings — amount</label><div class="money"><input type="number" id="otherEarn" data-field="otherEarn" min="0" step="0.01" inputmode="decimal"></div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">4</span>Taxes</h2>
+        <p class="hint">Federal, Social Security and Medicare are estimated for tax year <strong>2026</strong> and shown step-by-step below. State rules vary too much to guess, so enter your state withholding rate — Tennessee and eight other states have no state income tax on wages and are set to $0 automatically.</p>
+        <div class="fields">
+          <div><label for="multiJob">W-4 Step 2: multiple jobs / spouse works?</label>
+            <select id="multiJob" data-field="multiJob"><option value="no">No</option><option value="yes">Yes — withhold at higher rate</option></select></div>
+          <div><label for="fedExempt">Exempt from federal withholding?</label>
+            <select id="fedExempt" data-field="fedExempt"><option value="no">No</option><option value="yes">Yes — exempt on W-4</option></select></div>
+          <div><label for="credits">W-4 Step 3: dependent credits (per year)</label><div class="money"><input type="number" id="credits" data-field="credits" min="0" step="10" inputmode="decimal"></div></div>
+          <div><label for="extraWithholding">W-4 Step 4(c): extra withholding per check</label><div class="money"><input type="number" id="extraWithholding" data-field="extraWithholding" min="0" step="1" inputmode="decimal"></div></div>
+          <div><label for="otherIncome">W-4 Step 4(a): other income (per year)</label><div class="money"><input type="number" id="otherIncome" data-field="otherIncome" min="0" step="100" inputmode="decimal"></div></div>
+          <div><label for="annualDeductions">W-4 Step 4(b): extra deductions (per year)</label><div class="money"><input type="number" id="annualDeductions" data-field="annualDeductions" min="0" step="100" inputmode="decimal"></div></div>
+          <div><label for="stateRate">State withholding rate</label><div class="pct"><input type="number" id="stateRate" data-field="stateRate" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="stateFlat">…or flat state tax per check</label><div class="money"><input type="number" id="stateFlat" data-field="stateFlat" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="localName">Local tax name (city/county)</label><input id="localName" data-field="localName" placeholder="e.g. City tax"></div>
+          <div><label for="localRate">Local tax rate</label><div class="pct"><input type="number" id="localRate" data-field="localRate" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="localFlat">…or flat local tax per check</label><div class="money"><input type="number" id="localFlat" data-field="localFlat" min="0" step="0.01" inputmode="decimal"></div></div>
+        </div>
+        <div id="stateNote" class="callout" style="margin-top:14px"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">5</span>Deductions</h2>
+        <p class="hint">Pre-tax benefits lower taxable pay before tax is figured. Health, dental, vision, HSA and FSA also lower Social Security/Medicare wages; a traditional 401(k) lowers income tax only. Post-tax items come out after tax.</p>
+        <div class="fields">
+          <div><label for="health">Health insurance (pre-tax)</label><div class="money"><input type="number" id="health" data-field="health" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="dental">Dental insurance (pre-tax)</label><div class="money"><input type="number" id="dental" data-field="dental" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="vision">Vision insurance (pre-tax)</label><div class="money"><input type="number" id="vision" data-field="vision" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="hsaFsa">HSA / FSA (pre-tax)</label><div class="money"><input type="number" id="hsaFsa" data-field="hsaFsa" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="k401pct">401(k) traditional — % of gross</label><div class="pct"><input type="number" id="k401pct" data-field="k401pct" min="0" max="100" step="0.5" inputmode="decimal"></div></div>
+          <div><label for="k401amt">…or 401(k) flat amount</label><div class="money"><input type="number" id="k401amt" data-field="k401amt" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="otherPreLabel">Other pre-tax — name</label><input id="otherPreLabel" data-field="otherPreLabel" placeholder="Transit, parking…"></div>
+          <div><label for="otherPre">Other pre-tax — amount</label><div class="money"><input type="number" id="otherPre" data-field="otherPre" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="roth">Roth 401(k) / Roth IRA (post-tax)</label><div class="money"><input type="number" id="roth" data-field="roth" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="garnishment">Garnishment (post-tax)</label><div class="money"><input type="number" id="garnishment" data-field="garnishment" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="childSupport">Child support (post-tax)</label><div class="money"><input type="number" id="childSupport" data-field="childSupport" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="unionDues">Union dues (post-tax)</label><div class="money"><input type="number" id="unionDues" data-field="unionDues" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="otherPostLabel">Other post-tax — name</label><input id="otherPostLabel" data-field="otherPostLabel" placeholder="Uniform, loan repayment…"></div>
+          <div><label for="otherPost">Other post-tax — amount</label><div class="money"><input type="number" id="otherPost" data-field="otherPost" min="0" step="0.01" inputmode="decimal"></div></div>
+        </div>
+        <p class="note" style="margin:16px 0 8px"><strong>Custom deductions</strong> — add as many as you need.</p>
+        <div id="customRows"></div>
+        <button type="button" class="btn small" id="addCustom">+ Add custom deduction</button>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">6</span>Year-to-date &amp; payment</h2>
+        <p class="hint">Enter totals from <em>before</em> this check and the stub adds this period on top. Prior gross also drives the Social Security wage cap and Additional Medicare Tax, so enter it if the employee has already been paid this year.</p>
+        <div class="fields">
+          <div><label for="priorGross">Prior YTD gross pay</label><div class="money"><input type="number" id="priorGross" data-field="priorGross" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="priorNet">Prior YTD net pay</label><div class="money"><input type="number" id="priorNet" data-field="priorNet" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="priorFed">Prior YTD federal tax</label><div class="money"><input type="number" id="priorFed" data-field="priorFed" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="priorSs">Prior YTD Social Security</label><div class="money"><input type="number" id="priorSs" data-field="priorSs" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="priorMedicare">Prior YTD Medicare</label><div class="money"><input type="number" id="priorMedicare" data-field="priorMedicare" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="priorState">Prior YTD state tax</label><div class="money"><input type="number" id="priorState" data-field="priorState" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="priorLocal">Prior YTD local tax</label><div class="money"><input type="number" id="priorLocal" data-field="priorLocal" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="priorDeductions">Prior YTD deductions (all)</label><div class="money"><input type="number" id="priorDeductions" data-field="priorDeductions" min="0" step="0.01" inputmode="decimal"></div></div>
+          <div><label for="payMethod">Payment method</label>
+            <select id="payMethod" data-field="payMethod">
+              <option value="direct">Direct deposit</option>
+              <option value="check">Paper check</option>
+              <option value="cash">Cash</option>
+              <option value="none">Don't show</option>
+            </select></div>
+          <div><label for="checkNumber">Check number</label><input id="checkNumber" data-field="checkNumber" inputmode="numeric"></div>
+          <div><label for="bankName">Bank name (direct deposit)</label><input id="bankName" data-field="bankName"></div>
+          <div><label for="accountLast4">Account last 4 only</label><input id="accountLast4" data-field="accountLast4" maxlength="4" inputmode="numeric" placeholder="6789"></div>
+          <div class="full"><label for="memo">Memo / note on stub</label><textarea id="memo" data-field="memo" placeholder="Thank you for your work this period."></textarea></div>
+        </div>
+      </section>
+
+      <section class="card calc" aria-live="polite">
+        <h2><span class="n">7</span>How the tax was figured</h2>
+        <p class="hint">Every number, out in the open. Withholding is an estimate — actual payroll withholding follows IRS Publication 15-T tables and the employee's Form W-4.</p>
+        <div id="calcTable"></div>
+        <div class="warnings" id="warnings"></div>
+        <p class="sources" style="margin-top:14px">2026 figures: federal brackets &amp; standard deduction (IRS Rev. Proc. 2025-32) via
+          <a href="https://tallymytax.com/guides/tax-brackets-2026/" target="_blank" rel="noopener">TallyMyTax 2026 brackets</a>;
+          Social Security wage base $184,500, Medicare 1.45%, Additional Medicare 0.9% over $200,000 of wages paid via
+          <a href="https://payrolltaxreform.com/research/2026-payroll-tax-rates-deadlines.html" target="_blank" rel="noopener">2026 payroll tax reference</a>;
+          Tennessee $0 state tax on wages via
+          <a href="https://statefigures.com/paycheck/tennessee-paycheck-calculator/" target="_blank" rel="noopener">StateFigures Tennessee</a>.</p>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">8</span>Save, duplicate &amp; export</h2>
+        <p class="hint">Saved drafts stay in this browser's local storage on this device until you delete them, so they're here next payday or for the next employee. You can also download a draft file as a backup or to move it to another device.</p>
+        <div class="actions">
+          <button type="button" class="btn" id="saveDraft">Save draft</button>
+          <button type="button" class="btn" id="duplicateStub">Duplicate for next period</button>
+          <button type="button" class="btn" id="exportJson">Download draft file</button>
+          <button type="button" class="btn" id="importBtn">Load draft file</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+          <button type="button" class="btn" id="downloadCsv">Download payroll CSV</button>
+          <button type="button" class="btn" id="copySummary">Copy summary</button>
+          <button type="button" class="btn danger" id="clearData">Clear all data</button>
+        </div>
+        <div id="draftList" style="margin-top:16px"></div>
+      </section>
+
+      <footer>
+        <p><strong>Please read:</strong> this tool creates an earnings statement for record-keeping. It is not an official government document, and the tax amounts are estimates only. Employers remain responsible for correct withholding, deposits, payroll tax filings (such as Forms 941 and W-2), wage-payment and paystub laws in their state, and for verifying every amount against their payroll records. When in doubt, check with a payroll provider or tax professional.</p>
+      </footer>
+    </div>
+
+    <aside id="previewCol">
+      <div class="preview-head">
+        <h2>Live preview</h2>
+        <span class="live">● updates as you type</span>
+      </div>
+      <div id="stubMount"></div>
+      <div class="actions no-print" style="margin-top:14px">
+        <button type="button" class="btn primary" id="downloadStub">Download printable stub</button>
+        <button type="button" class="btn" id="jumpForm">Edit details</button>
+      </div>
+      <p class="note no-print" style="margin-top:10px">The download is a print-ready page — open it and use your browser's Print menu to save it as a PDF. Printing this page from your browser also prints only the stub.</p>
+    </aside>
+  </div>
+</div>
+
+<div class="stickybar no-print">
+  <div class="in">
+    <div class="amt"><span id="barGross">Gross $0.00</span><br>Net pay <b id="barNet">$0.00</b></div>
+    <div class="actions">
+      <a class="btn" href="#previewCol" style="text-decoration:none;display:inline-flex;align-items:center">Preview</a>
+      <button type="button" class="btn primary" id="downloadStub2">Download stub</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="clearDialog">
+  <h3 style="margin-top:0;font-family:Archivo,sans-serif">Clear everything?</h3>
+  <p class="note">This blanks every field and removes drafts saved in this browser. Downloaded draft files are not affected.</p>
+  <div class="actions" style="justify-content:flex-end;margin-top:16px">
+    <button type="button" class="btn" id="clearCancel">Keep my data</button>
+    <button type="button" class="btn danger" id="clearConfirm">Yes, clear it</button>
+  </div>
+</dialog>
+
+
+<dialog id="unlockDialog">
+  <h3 style="margin-top:0;font-family:Archivo,sans-serif">Unlock Pro</h3>
+  <p class="note">Pro unlocks print/PDF download, saved drafts, duplicate-for-next-period, draft files, and payroll CSV — unlimited paystubs, one code, yours forever.</p>
+  <p class="note">Bought Pro on Gumroad? Forward your receipt to <b>2225btaylor@gmail.com</b> and you'll get your unlock code by reply. Already have a code? Enter it here:</p>
+  <div class="actions" style="margin-top:12px">
+    <input id="unlockCode" type="text" placeholder="THORN-PAY-XXXX-XXXX" autocomplete="off" style="flex:1;min-width:200px;padding:10px;border-radius:10px">
+    <button type="button" class="btn primary" id="unlockSubmit">Unlock</button>
+    <button type="button" class="btn" id="unlockCancel">Cancel</button>
+  </div>
+  <p class="note" id="unlockMsg"></p>
+</dialog>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var moneyFmt=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+function fmt(n){return moneyFmt.format(Math.round((+n||0)*100)/100)}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmtDate(v){
+  if(!v)return "—";
+  var p=v.split("-");if(p.length!==3)return v;
+  var d=new Date(+p[0],+p[1]-1,+p[2]);
+  return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+var STATES=[["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]];
+var NO_TAX={AK:1,FL:1,NV:1,NH:1,SD:1,TN:1,TX:1,WA:1,WY:1};
+var stateName={};STATES.forEach(function(s){stateName[s[0]]=s[1]});
+
+/* 2026 federal brackets (IRS Rev. Proc. 2025-32) */
+var RATES=[.10,.12,.22,.24,.32,.35,.37];
+var BRACKETS={
+  single:{std:16100,limits:[12400,50400,105700,201775,256225,640600],label:"Single"},
+  mfj:{std:32200,limits:[24800,100800,211400,403550,512450,768700],label:"Married filing jointly"},
+  hoh:{std:24150,limits:[17700,67450,105700,201750,256200,640600],label:"Head of household"},
+  mfs:{std:16100,limits:[12400,50400,105700,201775,256225,384350],label:"Married filing separately"}
+};
+var SS_WAGE_BASE=184500, SS_RATE=.062, MED_RATE=.0145, ADDL_RATE=.009, ADDL_THRESHOLD=200000;
+
+function bracketTax(taxable,limits){
+  var tax=0,prev=0,marginal=0;
+  for(var i=0;i<RATES.length;i++){
+    var top=i<limits.length?limits[i]:Infinity;
+    if(taxable>prev){tax+=(Math.min(taxable,top)-prev)*RATES[i];marginal=RATES[i]}
+    prev=top;
+    if(taxable<=top)break;
+  }
+  return{tax:tax,marginal:marginal};
+}
+
+var today=new Date();
+var periodEnd=new Date(today), periodStart=new Date(today);periodStart.setDate(periodStart.getDate()-13);
+var DEFAULTS={
+  mode:"mine",template:"modern",accent:"#6d28d9",
+  employerName:"OmniCore Works",employerAddress:"",employerCity:"Christiana, TN",employerEin:"",employerContact:"",
+  employeeName:"Brandi Taylor",employeeAddress:"",employeeCity:"Christiana, TN 37037",employeeId:"",jobTitle:"",ssnLast4:"",
+  filingStatus:"single",frequency:"26",payType:"hourly",
+  periodStart:iso(periodStart),periodEnd:iso(periodEnd),payDate:iso(today),state:"TN",
+  hourlyRate:20,regularHours:80,annualSalary:52000,overtimeHours:0,overtimeMult:1.5,
+  bonus:0,bonusMethod:"annualized",commission:0,tips:0,otherEarnLabel:"",otherEarn:0,
+  multiJob:"no",fedExempt:"no",credits:0,extraWithholding:0,otherIncome:0,annualDeductions:0,
+  stateRate:0,stateFlat:0,localName:"",localRate:0,localFlat:0,
+  health:0,dental:0,vision:0,hsaFsa:0,k401pct:0,k401amt:0,otherPreLabel:"",otherPre:0,
+  roth:0,garnishment:0,childSupport:0,unionDues:0,otherPostLabel:"",otherPost:0,
+  priorGross:0,priorNet:0,priorFed:0,priorSs:0,priorMedicare:0,priorState:0,priorLocal:0,priorDeductions:0,
+  payMethod:"direct",checkNumber:"1001",bankName:"",accountLast4:"",memo:"",
+  custom:[]
+};
+var state=JSON.parse(JSON.stringify(DEFAULTS));
+var DRAFT_KEY="paystub-generator-drafts-v1";
+var drafts=[];
+try{
+  var stored=window.localStorage.getItem(DRAFT_KEY);
+  if(stored){var parsed=JSON.parse(stored);if(Array.isArray(parsed))drafts=parsed;}
+}catch(e){drafts=[]}
+function persistDrafts(){
+  try{window.localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts));}catch(e){}
+}
+var lastCalc=null;
+
+var stateSel=$("#state");
+STATES.forEach(function(s){
+  var o=document.createElement("option");o.value=s[0];
+  o.textContent=s[1]+" ("+s[0]+")"+(NO_TAX[s[0]]?" — no state income tax":"");
+  stateSel.appendChild(o);
+});
+
+function collectCustom(){
+  return $$("#customRows .custom-row").map(function(row){
+    return{
+      name:row.querySelector("[data-c=name]").value,
+      amount:num(row.querySelector("[data-c=amount]").value),
+      timing:row.querySelector("[data-c=timing]").value,
+      fica:row.querySelector("[data-c=fica]").value
+    };
+  });
+}
+function readForm(){
+  $$("[data-field]").forEach(function(el){state[el.getAttribute("data-field")]=el.value});
+  state.custom=collectCustom();
+}
+function writeForm(){
+  $$("[data-field]").forEach(function(el){
+    var k=el.getAttribute("data-field");
+    if(state[k]!=null)el.value=state[k];
+  });
+  $$(".mode").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-mode")===state.mode?"true":"false")});
+  $$(".swatch").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-accent")===state.accent?"true":"false")});
+  renderCustom();
+}
+function renderCustom(){
+  var mount=$("#customRows");mount.innerHTML="";
+  (state.custom||[]).forEach(function(c,i){
+    var row=document.createElement("div");row.className="custom-row";
+    row.innerHTML=
+      '<div><label>Name</label><input data-c="name" value="'+esc(c.name)+'" placeholder="e.g. Life insurance"></div>'+
+      '<div><label>Amount</label><div class="money"><input type="number" data-c="amount" min="0" step="0.01" inputmode="decimal" value="'+esc(c.amount)+'"></div></div>'+
+      '<div><label>When</label><select data-c="timing"><option value="pre">Pre-tax</option><option value="post">Post-tax</option></select></div>'+
+      '<div><label>Lowers SS/Medicare?</label><select data-c="fica"><option value="yes">Yes</option><option value="no">No</option></select></div>'+
+      '<button type="button" class="btn small danger" data-remove="'+i+'" aria-label="Remove custom deduction">Remove</button>';
+    row.querySelector("[data-c=timing]").value=c.timing||"post";
+    row.querySelector("[data-c=fica]").value=c.fica||"no";
+    mount.appendChild(row);
+  });
+}
+
+function calculate(s){
+  var periods=num(s.frequency)||26;
+  var hourly=num(s.hourlyRate), regHours=num(s.regularHours), otHours=num(s.overtimeHours), otMult=num(s.overtimeMult)||1.5;
+  var regularPay, otBase;
+  if(s.payType==="salary"){
+    regularPay=num(s.annualSalary)/periods;
+    otBase=hourly>0?hourly:num(s.annualSalary)/2080;
+  }else{
+    regularPay=hourly*regHours;
+    otBase=hourly;
+  }
+  var overtimePay=otBase*otHours*otMult;
+  var earnings=[
+    {label:s.payType==="salary"?"Salary":"Regular pay",detail:s.payType==="salary"?fmt(num(s.annualSalary))+" / year ÷ "+periods:regHours+" hrs × "+fmt(hourly),amount:regularPay,always:true},
+    {label:"Overtime",detail:otHours+" hrs × "+fmt(otBase*otMult),amount:overtimePay},
+    {label:"Bonus",detail:s.bonusMethod==="supplemental"?"22% supplemental federal":"",amount:num(s.bonus)},
+    {label:"Commission",detail:"",amount:num(s.commission)},
+    {label:"Tips",detail:"",amount:num(s.tips)},
+    {label:s.otherEarnLabel||"Other earnings",detail:"",amount:num(s.otherEarn)}
+  ];
+  var gross=earnings.reduce(function(a,e){return a+e.amount},0);
+
+  var k401=num(s.k401pct)>0?gross*num(s.k401pct)/100:num(s.k401amt);
+  var customPreFica=0,customPreNoFica=0,customPost=0,customLines=[];
+  (s.custom||[]).forEach(function(c){
+    var amt=num(c.amount);if(amt<=0)return;
+    if(c.timing==="pre"&&c.fica==="yes")customPreFica+=amt;
+    else if(c.timing==="pre")customPreNoFica+=amt;
+    else customPost+=amt;
+    customLines.push({label:c.name||"Custom deduction",detail:c.timing==="pre"?"Pre-tax":"Post-tax",amount:amt});
+  });
+  var cafeteria=num(s.health)+num(s.dental)+num(s.vision)+num(s.hsaFsa)+customPreFica;
+  var pretaxIncomeOnly=k401+num(s.otherPre)+customPreNoFica;
+  var pretaxTotal=cafeteria+pretaxIncomeOnly;
+  var deductionLines=[
+    {label:"Health insurance",detail:"Pre-tax",amount:num(s.health)},
+    {label:"Dental insurance",detail:"Pre-tax",amount:num(s.dental)},
+    {label:"Vision insurance",detail:"Pre-tax",amount:num(s.vision)},
+    {label:"HSA / FSA",detail:"Pre-tax",amount:num(s.hsaFsa)},
+    {label:"401(k) traditional",detail:num(s.k401pct)>0?num(s.k401pct)+"% of gross":"Pre-tax",amount:k401},
+    {label:s.otherPreLabel||"Other pre-tax",detail:"Pre-tax",amount:num(s.otherPre)},
+    {label:"Roth 401(k) / IRA",detail:"Post-tax",amount:num(s.roth)},
+    {label:"Garnishment",detail:"Post-tax",amount:num(s.garnishment)},
+    {label:"Child support",detail:"Post-tax",amount:num(s.childSupport)},
+    {label:"Union dues",detail:"Post-tax",amount:num(s.unionDues)},
+    {label:s.otherPostLabel||"Other post-tax",detail:"Post-tax",amount:num(s.otherPost)}
+  ].concat(customLines);
+  var postTotal=num(s.roth)+num(s.garnishment)+num(s.childSupport)+num(s.unionDues)+num(s.otherPost)+customPost;
+  var deductionsTotal=pretaxTotal+postTotal;
+
+  /* Federal estimate: annualize this check's taxable pay, subtract the 2026
+     standard deduction, apply brackets, spread back over the year. */
+  var br=BRACKETS[s.filingStatus]||BRACKETS.single;
+  var halve=s.multiJob==="yes"?0.5:1;
+  var std=br.std*halve, limits=br.limits.map(function(x){return x*halve});
+  var bonusExcluded=s.bonusMethod==="supplemental"?num(s.bonus):0;
+  var fedTaxablePeriod=Math.max(0,gross-pretaxTotal-bonusExcluded);
+  var annualized=fedTaxablePeriod*periods+num(s.otherIncome)-num(s.annualDeductions);
+  var taxableAnnual=Math.max(0,annualized-std);
+  var bt=bracketTax(taxableAnnual,limits);
+  var annualFed=Math.max(0,bt.tax-num(s.credits));
+  var fed=s.fedExempt==="yes"?0:annualFed/periods+bonusExcluded*0.22+num(s.extraWithholding);
+
+  /* FICA */
+  var ficaWages=Math.max(0,gross-cafeteria);
+  var priorGross=num(s.priorGross);
+  var ssTaxable=Math.min(ficaWages,Math.max(0,SS_WAGE_BASE-priorGross));
+  var ss=ssTaxable*SS_RATE;
+  var medicare=ficaWages*MED_RATE;
+  var addlTaxable=Math.min(ficaWages,Math.max(0,priorGross+ficaWages-ADDL_THRESHOLD));
+  var addl=addlTaxable*ADDL_RATE;
+
+  /* State & local */
+  var stateBase=Math.max(0,gross-pretaxTotal);
+  var noTax=!!NO_TAX[s.state];
+  var stateTax=noTax?0:(num(s.stateFlat)>0?num(s.stateFlat):stateBase*num(s.stateRate)/100);
+  var localTax=num(s.localFlat)>0?num(s.localFlat):stateBase*num(s.localRate)/100;
+
+  var taxLines=[
+    {label:"Federal income tax",detail:s.fedExempt==="yes"?"Exempt (W-4)":"Estimate, "+br.label.toLowerCase(),amount:fed,prior:num(s.priorFed)},
+    {label:"Social Security",detail:"6.2%"+(ssTaxable<ficaWages?" (wage cap reached)":""),amount:ss,prior:num(s.priorSs)},
+    {label:"Medicare",detail:"1.45%",amount:medicare,prior:num(s.priorMedicare)}
+  ];
+  if(addl>0)taxLines.push({label:"Additional Medicare Tax",detail:"0.9% over $200,000 wages",amount:addl,prior:0});
+  taxLines.push({label:(stateName[s.state]||s.state)+" state tax",detail:noTax?"No state income tax on wages":(num(s.stateFlat)>0?"Flat amount":num(s.stateRate)+"% of taxable pay"),amount:stateTax,prior:num(s.priorState),always:true});
+  if(localTax>0||num(s.priorLocal)>0)taxLines.push({label:s.localName||"Local tax",detail:num(s.localFlat)>0?"Flat amount":num(s.localRate)+"% of taxable pay",amount:localTax,prior:num(s.priorLocal)});
+
+  var taxTotal=fed+ss+medicare+addl+stateTax+localTax;
+  var net=gross-taxTotal-deductionsTotal;
+
+  var ytd={
+    gross:priorGross+gross, net:num(s.priorNet)+net, fed:num(s.priorFed)+fed,
+    ss:num(s.priorSs)+ss, medicare:num(s.priorMedicare)+medicare+addl,
+    state:num(s.priorState)+stateTax, local:num(s.priorLocal)+localTax,
+    deductions:num(s.priorDeductions)+deductionsTotal, taxes:taxTotal+num(s.priorFed)+num(s.priorSs)+num(s.priorMedicare)+num(s.priorState)+num(s.priorLocal)
+  };
+  var employer={
+    ss:ss, medicare:medicare,
+    futa:0.006*Math.min(gross,Math.max(0,7000-priorGross))
+  };
+  employer.total=employer.ss+employer.medicare+employer.futa;
+
+  return{periods:periods,earnings:earnings,gross:gross,k401:k401,cafeteria:cafeteria,
+    pretaxTotal:pretaxTotal,postTotal:postTotal,deductionsTotal:deductionsTotal,
+    deductionLines:deductionLines,fedTaxablePeriod:fedTaxablePeriod,annualized:annualized,
+    std:std,taxableAnnual:taxableAnnual,annualTax:bt.tax,marginal:bt.marginal,annualFed:annualFed,
+    fed:fed,ficaWages:ficaWages,ssTaxable:ssTaxable,ss:ss,medicare:medicare,
+    addlTaxable:addlTaxable,addl:addl,stateBase:stateBase,stateTax:stateTax,localTax:localTax,noTax:noTax,
+    taxLines:taxLines,taxTotal:taxTotal,net:net,ytd:ytd,employer:employer,br:br};
+}
+
+function initials(name){
+  var parts=String(name||"").trim().split(/\s+/).filter(Boolean);
+  if(!parts.length)return "•";
+  return (parts[0][0]+(parts.length>1?parts[parts.length-1][0]:"")).toUpperCase();
+}
+function rows(lines,showYtd){
+  return lines.filter(function(l){return l.always||l.amount>0||(showYtd&&l.prior>0)}).map(function(l){
+    return "<tr><td>"+esc(l.label)+(l.detail?' <span style="color:#7a7590;font-size:11px">'+esc(l.detail)+"</span>":"")+"</td>"+
+      '<td class="num">'+fmt(l.amount)+"</td>"+
+      (showYtd?'<td class="num">'+fmt((l.prior||0)+l.amount)+"</td>":"")+"</tr>";
+  }).join("");
+}
+function stubHTML(s,c){
+  var co=s.employerName||"Company name", emp=s.employeeName||"Employee name";
+  var payLine="";
+  if(s.payMethod==="direct"){
+    payLine="<strong>Direct deposit</strong> — "+fmt(c.net)+" deposited"+(s.bankName?" to "+esc(s.bankName):"")+
+      (s.accountLast4?" account ending in ••••"+esc(s.accountLast4):"")+" on "+fmtDate(s.payDate)+".";
+  }else if(s.payMethod==="check"){
+    payLine="<strong>Paper check</strong>"+(s.checkNumber?" #"+esc(s.checkNumber):"")+" — "+fmt(c.net)+" dated "+fmtDate(s.payDate)+".";
+  }else if(s.payMethod==="cash"){
+    payLine="<strong>Cash payment</strong> — "+fmt(c.net)+" paid "+fmtDate(s.payDate)+".";
+  }
+  var checkBlock="";
+  if(s.payMethod==="check"){
+    checkBlock='<div class="stub-check"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">'+
+      "<div><div class=\"stub-small\">Pay to the order of</div><div class=\"stub-name\">"+esc(emp)+"</div></div>"+
+      '<div style="text-align:right"><div class="stub-small">Amount</div><div class="amt" style="font-size:19px">'+fmt(c.net)+"</div></div></div>"+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:16px">'+
+      '<div><div class="stub-small">Memo</div><div>'+esc(s.memo||("Payroll "+fmtDate(s.periodStart)+" – "+fmtDate(s.periodEnd)))+'</div></div>'+
+      '<div><div class="sig"></div><div class="stub-small">Authorized signature</div></div></div></div>';
+  }
+  var dedRows=rows(c.deductionLines,false);
+  return '<article class="stub tpl-'+esc(s.template)+'" style="--stub-accent:'+esc(s.accent)+'" aria-label="Paystub preview">'+
+    '<div class="stub-top"><div class="stub-brand"><div class="stub-mark">'+esc(initials(co))+"</div><div>"+
+      '<div class="stub-co">'+esc(co)+"</div>"+
+      '<div class="stub-small">'+[s.employerAddress,s.employerCity,s.employerContact,s.employerEin?"EIN "+s.employerEin:""].filter(Boolean).map(esc).join("<br>")+"</div>"+
+    '</div></div><div class="stub-title"><div class="t">EARNINGS STATEMENT</div><div class="d">'+
+      "Pay date: <strong>"+fmtDate(s.payDate)+"</strong><br>Period: "+fmtDate(s.periodStart)+" – "+fmtDate(s.periodEnd)+
+      (s.checkNumber&&s.payMethod==="check"?"<br>Check #"+esc(s.checkNumber):"")+
+    "</div></div></div>"+
+    '<div class="stub-rule"></div>'+
+    '<div class="stub-people"><div><h3>Employee</h3><div class="stub-name">'+esc(emp)+"</div>"+
+      '<div class="stub-small">'+[s.employeeAddress,s.employeeCity].filter(Boolean).map(esc).join("<br>")+"</div></div>"+
+      "<div><h3>Details</h3><div class=\"stub-small\">"+
+      [s.jobTitle?"Title: "+esc(s.jobTitle):"",s.employeeId?"Employee ID: "+esc(s.employeeId):"",
+       s.ssnLast4?"SSN: •••-••-"+esc(s.ssnLast4):"",
+       "Filing status: "+esc(c.br.label),
+       "Pay schedule: "+({52:"Weekly",26:"Every 2 weeks",24:"Twice a month",12:"Monthly",4:"Quarterly"}[s.frequency]||s.frequency+"× / year")
+      ].filter(Boolean).join("<br>")+"</div></div></div>"+
+
+    '<div class="stub-sec">Earnings</div><table><thead><tr><th>Description</th><th class="num">This period</th></tr></thead><tbody>'+
+      rows(c.earnings,false)+
+      '<tr class="total"><td>Gross pay</td><td class="num">'+fmt(c.gross)+"</td></tr></tbody></table>"+
+
+    '<div class="stub-sec">Taxes withheld (estimate)</div><table><thead><tr><th>Tax</th><th class="num">This period</th><th class="num">Year to date</th></tr></thead><tbody>'+
+      rows(c.taxLines,true)+
+      '<tr class="total"><td>Total taxes</td><td class="num">'+fmt(c.taxTotal)+'</td><td class="num">'+fmt(c.ytd.taxes)+"</td></tr></tbody></table>"+
+
+    '<div class="stub-sec">Deductions</div>'+
+      (dedRows?'<table><thead><tr><th>Description</th><th class="num">This period</th></tr></thead><tbody>'+dedRows+
+        '<tr class="total"><td>Total deductions</td><td class="num">'+fmt(c.deductionsTotal)+"</td></tr></tbody></table>"
+        :'<p class="stub-small" style="margin:6px 0 0">No benefit or other deductions this period.</p>')+
+
+    '<div class="stub-summary">'+
+      "<div><span>Gross pay</span><b>"+fmt(c.gross)+"</b></div>"+
+      "<div><span>Taxes</span><b>−"+fmt(c.taxTotal)+"</b></div>"+
+      "<div><span>Deductions</span><b>−"+fmt(c.deductionsTotal)+"</b></div>"+
+      '<div class="net"><span>Net pay</span><b>'+fmt(c.net)+"</b></div></div>"+
+
+    '<div class="stub-sec">Year to date</div><table><tbody>'+
+      "<tr><td>Gross pay</td><td class=\"num\">"+fmt(c.ytd.gross)+'</td><td class="hide-sm">Taxes withheld</td><td class="num hide-sm">'+fmt(c.ytd.taxes)+"</td></tr>"+
+      "<tr><td>Deductions</td><td class=\"num\">"+fmt(c.ytd.deductions)+'</td><td class="hide-sm">Net pay</td><td class="num hide-sm">'+fmt(c.ytd.net)+"</td></tr>"+
+    "</tbody></table>"+
+    (payLine?'<div class="stub-pay">'+payLine+"</div>":"")+
+    (s.memo&&s.payMethod!=="check"?'<p class="stub-small" style="margin-top:12px">'+esc(s.memo)+"</p>":"")+
+    checkBlock+
+    '<div class="stub-foot">Tax amounts are estimates for record-keeping and are not an official government document. '+
+    "Verify withholding and payroll obligations before relying on this statement.</div>"+
+  "</article>";
+}
+
+function calcHTML(s,c){
+  function line(label,val,tot){return '<tr'+(tot?' class="tot"':"")+'><td>'+label+"</td><td>"+val+"</td></tr>"}
+  var h="<table>";
+  h+=line("Gross pay this period",fmt(c.gross));
+  h+=line("Minus pre-tax deductions (benefits, 401(k), HSA/FSA…)","−"+fmt(c.pretaxTotal));
+  h+=line("Taxable pay this period",fmt(Math.max(0,c.gross-c.pretaxTotal)));
+  h+=line("Annualized (× "+c.periods+" checks"+(num(s.otherIncome)?" + other income":"")+(num(s.annualDeductions)?" − extra deductions":"")+")",fmt(c.annualized));
+  h+=line("Minus 2026 standard deduction ("+esc(c.br.label)+(s.multiJob==="yes"?", halved for W-4 Step 2":"")+")","−"+fmt(c.std));
+  h+=line("Taxable income for the year",fmt(c.taxableAnnual));
+  h+=line("Federal tax from 2026 brackets"+(c.marginal?" (top rate "+Math.round(c.marginal*100)+"%)":"")+(num(s.credits)?" minus "+fmt(num(s.credits))+" credits":""),fmt(c.annualFed));
+  h+=line("Federal withholding this check (÷ "+c.periods+(s.bonusMethod==="supplemental"&&num(s.bonus)?" + 22% bonus tax":"")+(num(s.extraWithholding)?" + extra "+fmt(num(s.extraWithholding)):"")+")",fmt(c.fed),true);
+  h+=line("Social Security wages (gross minus health/HSA/FSA-type benefits)",fmt(c.ficaWages));
+  h+=line("Social Security 6.2%"+(c.ssTaxable<c.ficaWages?" — only "+fmt(c.ssTaxable)+" under the $184,500 wage cap":""),fmt(c.ss),true);
+  h+=line("Medicare 1.45% of "+fmt(c.ficaWages),fmt(c.medicare),true);
+  if(c.addl>0)h+=line("Additional Medicare 0.9% on "+fmt(c.addlTaxable)+" over $200,000 wages paid",fmt(c.addl),true);
+  h+=line(esc(stateName[s.state]||s.state)+" state tax"+(c.noTax?" — no state income tax on wages":""),fmt(c.stateTax),true);
+  if(c.localTax>0)h+=line(esc(s.localName||"Local tax"),fmt(c.localTax),true);
+  h+=line("Total taxes",fmt(c.taxTotal),true);
+  h+=line("Net pay = gross − taxes − all deductions",fmt(c.net),true);
+  h+="</table>";
+  h+='<p class="note" style="margin-top:14px"><strong>Employer cost for this check (not taken from the employee):</strong> '+
+     "Social Security match "+fmt(c.employer.ss)+" + Medicare match "+fmt(c.employer.medicare)+
+     (c.employer.futa>0?" + federal unemployment (FUTA) est. "+fmt(c.employer.futa):"")+
+     " = <strong>"+fmt(c.employer.total)+"</strong> on top of gross pay. State unemployment insurance is not included — it varies by state and employer.</p>";
+  return h;
+}
+
+function warnings(s,c){
+  var w=[];
+  if(!s.employeeName)w.push(["","Add the employee's name so the stub is complete."]);
+  if(!s.employerName)w.push(["","Add the employer name so the stub is complete."]);
+  if(c.gross<=0)w.push(["bad","Gross pay is $0 — enter hours and a rate, or a salary."]);
+  if(c.net<0)w.push(["bad","Net pay is negative ("+fmt(c.net)+"). Taxes and deductions are more than gross pay — check the amounts before issuing this stub."]);
+  if(!c.noTax&&c.stateTax===0)w.push(["",esc(stateName[s.state]||s.state)+" has a state income tax, but the rate is 0%. Enter the withholding rate or a flat amount from your state table."]);
+  if(c.ssTaxable<c.ficaWages&&c.ficaWages>0)w.push(["","Social Security stopped at the 2026 wage cap of $184,500 — only "+fmt(c.ssTaxable)+" of this check was taxed for Social Security."]);
+  if(c.addl>0)w.push(["","Additional Medicare Tax applies: wages paid this year passed $200,000, so an extra 0.9% is withheld (employee only, no employer match)."]);
+  if(num(s.priorGross)>0&&num(s.priorNet)===0)w.push(["","Prior YTD gross is entered but prior YTD net is $0, so the year-to-date net on the stub only counts this check."]);
+  if(s.periodStart&&s.periodEnd&&s.periodEnd<s.periodStart)w.push(["bad","The pay period ends before it starts — check the dates."]);
+  return w.map(function(x){return '<div class="warning '+x[0]+'">'+x[1]+"</div>"}).join("");
+}
+
+function render(){
+  readForm();
+  var c=calculate(state);lastCalc=c;
+  $("#stubMount").innerHTML=stubHTML(state,c);
+  $("#calcTable").innerHTML=calcHTML(state,c);
+  $("#warnings").innerHTML=warnings(state,c);
+  $("#barGross").textContent="Gross "+fmt(c.gross)+" · Taxes "+fmt(c.taxTotal);
+  $("#barNet").textContent=fmt(c.net);
+  var noTax=!!NO_TAX[state.state];
+  $("#stateNote").innerHTML=noTax
+    ?"<strong>"+esc(stateName[state.state])+" has no state income tax on wages</strong> — state tax on this stub is $0. Federal income tax, Social Security and Medicare still apply."+
+     (state.state==="TN"?" Tennessee also has no city or county wage tax.":" Other state payroll programs (such as paid leave) can still apply — add them as a custom deduction if needed.")
+    :"<strong>"+esc(stateName[state.state])+" taxes wages.</strong> Enter the withholding rate from your state table (or a flat amount per check). The rate applies to pay after pre-tax deductions; some states figure it differently, so verify against your state withholding table.";
+  $("#stateRate").disabled=noTax;$("#stateFlat").disabled=noTax;
+}
+
+var toastTimer;
+function toast(msg){
+  var t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3200);
+}
+function download(name,content,type){
+  var blob=new Blob([content],{type:type||"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
+}
+function fileBase(){
+  var who=(state.employeeName||"employee").trim().replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"employee";
+  return "paystub-"+who+"-"+(state.payDate||iso(new Date()));
+}
+function downloadStub(){
+  readForm();var c=calculate(state);
+  var css=$$("style").map(function(el){return el.textContent}).join("\n");
+  var html="<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"+
+    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"+
+    "<title>Paystub — "+esc(state.employeeName||"Employee")+" — "+esc(fmtDate(state.payDate))+"</title>"+
+    "<style>"+css+"\nbody{background:#e9ebf2;padding:24px}.stub{max-width:860px;margin:0 auto}"+
+    "@media print{body{background:#fff;padding:0}.bar{display:none}}"+
+    ".bar{max-width:860px;margin:0 auto 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-family:sans-serif}"+
+    ".bar button{min-height:44px;padding:10px 18px;border:0;border-radius:10px;background:"+esc(state.accent)+";color:#fff;font-weight:700;cursor:pointer}"+
+    "</style></head><body>"+
+    '<div class="bar"><span>To save as a PDF: open your browser menu and choose Print, then Save as PDF (or press Ctrl+P / Cmd+P).</span></div>'+
+    stubHTML(state,c)+"</body></html>";
+  download(fileBase()+".html",html,"text/html");
+  toast("Printable stub downloaded — open it and use your browser Print menu to save as PDF.");
+}
+
+function renderDrafts(){
+  var mount=$("#draftList");
+  if(!drafts.length){mount.innerHTML='<p class="note">No drafts saved in this browser yet.</p>';return}
+  mount.innerHTML=drafts.map(function(d,i){
+    return '<div class="draft"><div><b>'+esc(d.state.employeeName||"Employee")+" — "+esc(fmtDate(d.state.payDate))+"</b>"+
+      "<span>"+esc(d.state.employerName||"")+" · net "+fmt(d.net)+" · saved "+esc(d.savedAt)+"</span></div>"+
+      '<div class="actions"><button type="button" class="btn small" data-load="'+i+'">Load</button>'+
+      '<button type="button" class="btn small danger" data-del="'+i+'">Delete</button></div></div>';
+  }).join("");
+}
+function saveDraft(silent){
+  readForm();var c=calculate(state);
+  drafts.unshift({state:JSON.parse(JSON.stringify(state)),net:c.net,
+    savedAt:new Date().toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})});
+  persistDrafts();renderDrafts();
+  if(!silent)toast("Draft saved in this browser — it will be here when you come back.");
+}
+
+/* events */
+$("#formCol").addEventListener("input",render);
+$("#formCol").addEventListener("change",render);
+$("#swatches").addEventListener("click",function(e){
+  var b=e.target.closest("[data-accent]");if(!b)return;
+  state.accent=b.getAttribute("data-accent");
+  $$(".swatch").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+  render();
+});
+$$(".mode").forEach(function(b){
+  b.addEventListener("click",function(){
+    readForm();
+    var m=b.getAttribute("data-mode");state.mode=m;
+    if(m==="mine"){state.employerName="OmniCore Works";state.employeeName="Brandi Taylor";state.state="TN";state.template="modern";state.accent="#6d28d9"}
+    if(m==="employees"){state.employerName=state.employerName||"OmniCore Works";state.employeeName="";state.template="classic";state.accent="#0f766e"}
+    if(m==="sellable"){state.employerName="OmniCore Works";state.employeeName="Sample Employee";state.template="modern";state.accent="#be185d"}
+    writeForm();render();
+    toast(m==="mine"?"Set up for your own paystub, Brandi — Tennessee, $0 state tax.":
+          m==="employees"?"Set up for issuing employee stubs — employer cost is in section 7.":
+          "OmniCore product look applied — branded template, ready to demo or sell.");
+  });
+});
+$("#addCustom").addEventListener("click",function(){
+  readForm();state.custom.push({name:"",amount:0,timing:"post",fica:"no"});
+  renderCustom();render();
+  var inputs=$$("#customRows [data-c=name]");if(inputs.length)inputs[inputs.length-1].focus();
+});
+$("#customRows").addEventListener("click",function(e){
+  var b=e.target.closest("[data-remove]");if(!b)return;
+  readForm();state.custom.splice(+b.getAttribute("data-remove"),1);
+  renderCustom();render();
+});
+$("#saveDraft").addEventListener("click",function(){saveDraft(false)});
+$("#duplicateStub").addEventListener("click",function(){
+  readForm();var c=calculate(state);
+  saveDraft(true);
+  /* roll YTD forward and advance dates by one period */
+  state.priorGross=num(state.priorGross)+c.gross;
+  state.priorNet=num(state.priorNet)+c.net;
+  state.priorFed=num(state.priorFed)+c.fed;
+  state.priorSs=num(state.priorSs)+c.ss;
+  state.priorMedicare=num(state.priorMedicare)+c.medicare+c.addl;
+  state.priorState=num(state.priorState)+c.stateTax;
+  state.priorLocal=num(state.priorLocal)+c.localTax;
+  state.priorDeductions=num(state.priorDeductions)+c.deductionsTotal;
+  var days={52:7,26:14,24:15,12:30,4:91}[state.frequency]||14;
+  ["periodStart","periodEnd","payDate"].forEach(function(k){
+    if(!state[k])return;var p=state[k].split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);
+    d.setDate(d.getDate()+days);state[k]=iso(d);
+  });
+  if(/^\d+$/.test(state.checkNumber))state.checkNumber=String(+state.checkNumber+1);
+  writeForm();render();
+  toast("Duplicated for the next period — dates moved forward and year-to-date totals rolled in. Previous stub is in your drafts.");
+});
+$("#exportJson").addEventListener("click",function(){
+  readForm();
+  download(fileBase()+"-draft.json",JSON.stringify({app:"paystub-generator",version:1,state:state},null,2),"application/json");
+  toast("Draft file downloaded — load it back here any time.");
+});
+$("#importBtn").addEventListener("click",function(){$("#importFile").click()});
+$("#importFile").addEventListener("change",function(e){
+  var f=e.target.files[0];if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var data=JSON.parse(reader.result);
+      var loaded=data.state||data;
+      state=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),loaded);
+      writeForm();render();toast("Draft loaded.");
+    }catch(err){toast("That file could not be read as a paystub draft.")}
+    e.target.value="";
+  };
+  reader.readAsText(f);
+});
+$("#downloadCsv").addEventListener("click",function(){
+  readForm();var c=calculate(state);
+  function q(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
+  var rowsCsv=[["Employer","Employee","Period start","Period end","Pay date","Gross","Federal tax","Social Security","Medicare","Additional Medicare","State tax","Local tax","Deductions","Net","YTD gross","YTD net"],
+    [state.employerName,state.employeeName,state.periodStart,state.periodEnd,state.payDate,
+     c.gross.toFixed(2),c.fed.toFixed(2),c.ss.toFixed(2),c.medicare.toFixed(2),c.addl.toFixed(2),
+     c.stateTax.toFixed(2),c.localTax.toFixed(2),c.deductionsTotal.toFixed(2),c.net.toFixed(2),
+     c.ytd.gross.toFixed(2),c.ytd.net.toFixed(2)]];
+  download(fileBase()+".csv",rowsCsv.map(function(r){return r.map(q).join(",")}).join("\n"),"text/csv");
+  toast("Payroll CSV downloaded.");
+});
+$("#copySummary").addEventListener("click",function(){
+  readForm();var c=calculate(state);
+  var text="Paystub — "+(state.employeeName||"Employee")+" at "+(state.employerName||"Employer")+"\n"+
+    "Period "+fmtDate(state.periodStart)+" to "+fmtDate(state.periodEnd)+", paid "+fmtDate(state.payDate)+"\n"+
+    "Gross: "+fmt(c.gross)+"\nFederal tax (est.): "+fmt(c.fed)+"\nSocial Security: "+fmt(c.ss)+
+    "\nMedicare: "+fmt(c.medicare)+(c.addl>0?"\nAdditional Medicare: "+fmt(c.addl):"")+
+    "\n"+(stateName[state.state]||state.state)+" state tax: "+fmt(c.stateTax)+
+    (c.localTax>0?"\nLocal tax: "+fmt(c.localTax):"")+
+    "\nDeductions: "+fmt(c.deductionsTotal)+"\nNet pay: "+fmt(c.net)+"\nYear-to-date gross: "+fmt(c.ytd.gross);
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast("Summary copied.")},function(){toast("Copy was blocked by the browser — use the CSV download instead.")});
+  }else toast("Copy is not available here — use the CSV download instead.");
+});
+$("#downloadStub").addEventListener("click",downloadStub);
+$("#downloadStub2").addEventListener("click",downloadStub);
+$("#jumpForm").addEventListener("click",function(){$("#formCol").scrollIntoView({behavior:"smooth"})});
+$("#clearData").addEventListener("click",function(){var d=$("#clearDialog");if(d.showModal)d.showModal()});
+$("#clearCancel").addEventListener("click",function(){$("#clearDialog").close()});
+$("#clearConfirm").addEventListener("click",function(){
+  $("#clearDialog").close();
+  state=JSON.parse(JSON.stringify(DEFAULTS));
+  ["employerName","employerAddress","employerCity","employerEin","employerContact","employeeName","employeeAddress",
+   "employeeCity","employeeId","jobTitle","ssnLast4","bankName","accountLast4","memo","localName"].forEach(function(k){state[k]=""});
+  ["hourlyRate","regularHours","annualSalary","bonus","commission","tips"].forEach(function(k){state[k]=0});
+  drafts=[];persistDrafts();writeForm();renderDrafts();render();
+  toast("All data cleared.");
+});
+$("#draftList").addEventListener("click",function(e){
+  var load=e.target.closest("[data-load]"),del=e.target.closest("[data-del]");
+  if(load){state=JSON.parse(JSON.stringify(drafts[+load.getAttribute("data-load")].state));writeForm();render();toast("Draft loaded.")}
+  if(del){drafts.splice(+del.getAttribute("data-del"),1);persistDrafts();renderDrafts();toast("Draft deleted.")}
+});
+
+writeForm();renderDrafts();render();
+</script>
+<script>
+(function(){
+var PRO_HASHES=["d4b2611a5e0ea9161ab52fd67202fc5c6f83c729f658b6e660d30610a1ac9c28", "037cee82eb3c0e44128af51e0a35e5769545203396e32612f1d43f96a3d97944", "27c01783e64c85cfb1c4d343061c48353a2a8b915d81972c6890e0c737da04da", "63f9129652f029d1062994d9b3d4d7a03818f5b0067a2c7b99700722f5a0f1f9", "b0f2a736e08fb4d4469a4a901a4d5559dffdd2822c3bfd9ef38df7e9381e8827", "96652074b5e60a703954510c87e4bbe189636d407a9acd0921e7c93dd8dc122e", "fd08e23e93270535732705ca16f22f0bf7366684b94dc39f7f9c8faa0d0449a0", "02b12a11d4b165de4fb233c2c5c5faad784d47faa0ba2e69215f6feb710edd58", "12a3930939e4a8c7288244cb6445a24bd677ecb715ce8328e043e8a219dc059b", "163c7f9e30099ff41294bb35eec8ee1ebf0b37a2e337f0e7c9b41228c4c2c9e5", "f33e0b4e4a2269239631af2c3286e364a512f8d6c7ae40d10d9defc1fd011751", "813ef81eca08e2bb45c14de9d63edc62b0140ae86c9398257247364fcc0fa245", "2b4b8e6a9524b0e6be61b1be21c379d220d7d93511ccc7b7f8a0ee3919617c05", "1f6807ab10fe63f113024911de2a0fb7545daa729f6daa0021857cec517a8bb0", "6e46ced5aac89fc4a80e29bb8a53ea413ae647291b27fad40afb0a6a1bd5f49e", "ded08354e8bb2965fd5a0083881e21ae530b1cadde7f799a3e5166dbe83af37a", "0b7040c3df6d6281bfb76d3a7951252c04b07385913c665088dd1f2094105670", "d24bc6b47fbae0204535243168c1170d99ff7679ff89b9be7a856422d14abe78", "b9d823ccd2e1e9d96e317391d9b87a7c2f09aa8a4c832540d4e291c22f7363a5", "6f6ea7b8ff466644ec51cedd6104a7e55a3e0e9d28e38f0688c58d022f7b1318"];
+var GATED=["downloadStub","downloadStub2","saveDraft","duplicateStub","exportJson","downloadCsv","copySummary"];
+function isPro(){try{return localStorage.getItem("thornpaystub-pro")==="1"}catch(e){return false}}
+function renderPro(){var b=document.getElementById("proBar");if(b)b.style.display=isPro()?"none":"flex";document.body.classList.toggle("not-pro",!isPro())}
+function openUnlock(){var d=document.getElementById("unlockDialog");if(d&&!d.open)d.showModal()}
+document.addEventListener("click",function(e){
+  if(e.target.id==="proUnlockBtn"){openUnlock();return}
+  if(!isPro()&&GATED.indexOf(e.target.id)>-1){e.preventDefault();e.stopImmediatePropagation();openUnlock()}
+},true);
+document.getElementById("unlockCancel").addEventListener("click",function(){document.getElementById("unlockDialog").close()});
+document.getElementById("unlockSubmit").addEventListener("click",async function(){
+  var code=document.getElementById("unlockCode").value.trim().toUpperCase();
+  var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(code));
+  var hex=Array.from(new Uint8Array(buf)).map(function(x){return x.toString(16).padStart(2,"0")}).join("");
+  if(PRO_HASHES.indexOf(hex)>-1){try{localStorage.setItem("thornpaystub-pro","1")}catch(e){}
+    document.getElementById("unlockDialog").close();renderPro();
+    var t=document.getElementById("toast");if(t){t.textContent="Pro unlocked — thank you!";t.classList.add("show");setTimeout(function(){t.classList.remove("show")},3500)}
+  }else{document.getElementById("unlockMsg").textContent="That code didn't match — check it and try again."}
+});
+var st=document.createElement("style");
+st.textContent="@media print{body.not-pro .grid,body.not-pro .stickybar{display:none!important}body.not-pro #proPrintMsg{display:block!important;font-family:sans-serif;padding:40px}}";
+document.head.appendChild(st);
+renderPro();
+})();
+</script>
+</body>
+</html>
